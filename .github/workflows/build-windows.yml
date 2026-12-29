@@ -1,0 +1,64 @@
+name: build-windows
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Fetch the on-device speech model
+        run: node scripts/fetch-model.mjs
+
+      - name: Assemble the portable Windows build
+        run: node scripts/build-win.mjs
+
+      - name: Smoke test the built exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path smoke-out | Out-Null
+          $env:UMBRA_SMOKE_OUT = (Resolve-Path smoke-out).Path
+          $exe = "umbra-win\Umbra-win32-x64\Umbra.exe"
+          Write-Host "launching $exe"
+          $p = Start-Process -FilePath $exe -ArgumentList '--smoke','--disable-gpu' -PassThru -NoNewWindow -RedirectStandardOutput smoke-out\stdout.log -RedirectStandardError smoke-out\stderr.log
+          if (-not $p.WaitForExit(180000)) { Write-Error 'smoke test timed out'; exit 1 }
+          Write-Host "exit code: $($p.ExitCode)"
+          Get-Content smoke-out\report.json -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: Zip the build
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path umbra-win\Umbra-win32-x64) {
+            Compress-Archive -Path umbra-win\Umbra-win32-x64 -DestinationPath Umbra-win-x64.zip
+          }
+
+      - name: Upload smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: umbra-smoke
+          path: |
+            smoke-out/**
+          retention-days: 14
+
+      - name: Upload the build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Umbra-win-x64
+          path: Umbra-win-x64.zip
+          retention-days: 14

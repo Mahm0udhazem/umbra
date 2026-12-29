@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UMBRA — a browser with the tabs on the side and the ads gone</title>
+<meta name="description" content="UMBRA is a Windows browser on Electron: vertical tabs on either side, two layers of blocking, speech that runs on your own CPU, and an assistant on your own key." />
+<link rel="icon" href="assets/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="bar">
+  <a class="mark" href="#top"><img src="assets/logo.png" alt="" width="24" height="24" /><span>UMBRA</span></a>
+  <nav>
+    <a href="#blocking">Blocking</a>
+    <a href="#tabs">Tabs</a>
+    <a href="#voice">Voice</a>
+    <a href="#install">Install</a>
+    <a href="#limits">Limits</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <h1>A browser with the tabs on the side and the ads gone.</h1>
+    <p class="lede">
+      UMBRA is a Windows browser built on Electron. Vertical tabs on either side, two layers of blocking so the
+      slot disappears instead of sitting empty, speech that runs on your own CPU, and an assistant that answers
+      with your own Gemini key. No account, no cloud in the middle, nothing to install but a folder.
+    </p>
+
+    <div class="stats">
+      <div><b>85,520</b><span>hostnames blocked before they load</span></div>
+      <div><b>42</b><span>hiding rules for the ad slots themselves</span></div>
+      <div><b>42 MB</b><span>speech model, on the machine</span></div>
+      <div><b>802 ms</b><span>to hear “new tab” and open one</span></div>
+    </div>
+    <p class="fine">Measured on the build in the screenshots below, on one CPU core. The speech figure is a two-second command.</p>
+  </section>
+
+  <section id="blocking" class="block">
+    <h2>Two layers, so the space closes.</h2>
+    <p>
+      A hostname list stops the request. That is the easy half, and on its own it leaves a hole in the page where the
+      ad used to be. The second layer injects 42 hiding rules so the container collapses and the text reflows.
+      The shield shows both numbers, and one click allowlists the site if you want it back.
+    </p>
+    <figure class="shot wide">
+      <img src="assets/shot-ads-before.png" alt="A news page with five empty advertisement boxes" loading="lazy" />
+      <figcaption>Before: five ad slots holding their space, the article squeezed beside them.</figcaption>
+    </figure>
+    <figure class="shot wide">
+      <img src="assets/shot-ads-after.png" alt="The same page with the advertisement boxes collapsed" loading="lazy" />
+      <figcaption>After: the same page with blocking on, the slots gone, the text at full width, the shield reading 0·6.</figcaption>
+    </figure>
+    <p class="fine">
+      The box that survives on the right is a paid placement with no ad-network markup. It is left alone, on purpose,
+      and it is the honest edge of a hostname and selector list.
+    </p>
+  </section>
+
+  <section id="tabs" class="block">
+    <h2>The tabs go where you want them.</h2>
+    <p>
+      A vertical strip, left or right, switchable from the strip's footer and remembered. The strip collapses to icons
+      when you want the width back. The active tab carries a green halo that breathes, and the pulse stops if the
+      system asks for reduced motion.
+    </p>
+    <div class="pair">
+      <figure class="shot">
+        <img src="assets/shot-tabs.png" alt="Tabs on the left" loading="lazy" />
+        <figcaption>Left, with the glow on the active tab.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/shot-right.png" alt="Tabs on the right" loading="lazy" />
+        <figcaption>The same window, the strip moved right.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="voice" class="block">
+    <h2>Speech runs on the machine, not on a server.</h2>
+    <p>
+      Hold the mic and talk. Whisper tiny, English, 42 MB, runs through transformers.js on the CPU in the main
+      process. Nothing is uploaded, and there is no Google speech service behind it, which matters because a Chromium
+      build without Google's keys cannot use the browser's own speech API at all.
+    </p>
+    <p class="commands">
+      “new tab” · “close tab” · “next tab” · “open meet” · “open whatsapp” · “search for something” · “go to” ·
+      “scroll down”
+    </p>
+    <figure class="shot wide">
+      <img src="assets/shot-voice.png" alt="A voice command recognised and executed" loading="lazy" />
+      <figcaption>It heard “new tab”, matched the command, and opened one. 802 ms on device.</figcaption>
+    </figure>
+    <p class="fine">
+      The transcript is always shown, because the small model mishears short words. Anything that is not a command
+      drops into the assistant box instead of guessing.
+    </p>
+  </section>
+
+  <section id="assistant" class="block">
+    <h2>The assistant answers with your key, and nothing else.</h2>
+    <p>
+      A side panel that reads the visible text of the page you are on and sends it to any OpenAI-compatible endpoint.
+      The default is Gemini's compatible endpoint with your own key, stored in your profile on your machine.
+      There is no account of ours anywhere in the path.
+    </p>
+    <figure class="shot wide">
+      <img src="assets/shot-assistant.png" alt="The assistant panel answering a question about the page" loading="lazy" />
+      <figcaption>Asked for two lines about the page, answered from the page text.</figcaption>
+    </figure>
+    <p class="fine">
+      The reply in this screenshot came from a local stub during a test run, not from Gemini: the screenshot was taken
+      before a key existed. The request path, the page text and the rendering are the real ones.
+    </p>
+  </section>
+
+  <section id="themes" class="block">
+    <h2>Three themes, and the mark follows.</h2>
+    <p>
+      Ember, Ash and Jade. The mark in the titlebar and on the start page swaps with the theme, live. The Windows
+      icon is a file set at install time, so it stays put, which is how every browser works.
+    </p>
+    <figure class="shot wide">
+      <img src="assets/shot-jade.png" alt="The Jade theme" loading="lazy" />
+      <figcaption>Jade, with the start page mark and glow following the theme.</figcaption>
+    </figure>
+    <figure class="shot wide">
+      <img src="assets/shot-block.png" alt="Four blocked requests on a test page" loading="lazy" />
+      <figcaption>A test page asking four blocklisted hosts for a pixel or a script: all four stopped, counter at 4.</figcaption>
+    </figure>
+  </section>
+
+  <section id="install" class="block">
+    <h2>Install</h2>
+    <p>One portable folder. No installer, no admin rights, no registry.</p>
+    <div class="steps">
+      <h3>Windows 10 and 11, 64-bit</h3>
+      <p class="size">194 MB zipped · 477 MB unpacked</p>
+      <ol>
+        <li>Download the zip and unzip it somewhere you will keep it. You get a folder with <code>Umbra.exe</code> inside.</li>
+        <li>Windows will warn that the publisher is unknown, because this build is not signed. Choose <b>More info</b>, then <b>Run anyway</b>.</li>
+        <li>Open the page you want, click the mic, and say “new tab” if you want to see the voice layer work.</li>
+      </ol>
+      <p class="fine">
+        The download is not on a public URL yet. When it is, it lands here with its SHA-256, and the release carries the
+        file itself rather than a re-host.
+      </p>
+    </div>
+    <div class="steps">
+      <h3>From source</h3>
+      <p class="size">Node 22 · about 600 MB of disk · no compiler</p>
+      <pre><code>npm install
+npm run fetch:model
+npm run build:win</code></pre>
+      <p class="fine">
+        The model is fetched rather than committed, so the repository stays small. The build script downloads the
+        Windows runtime, copies the app in, and patches the icon and version block into the exe.
+      </p>
+    </div>
+  </section>
+
+  <section id="limits" class="block limits">
+    <h2>What it will not do.</h2>
+    <p>These are the edges of the build, not a disclaimer paragraph. If something here reads as a promise it should not, that is a bug and worth an issue.</p>
+    <ul>
+      <li><b>No Chrome Web Store extensions.</b> The browser is Electron, and Electron cannot run store extensions. Extensions, and an Android build where they work, mean a full Chromium browser instead, which is a different project with a build machine behind it.</li>
+      <li><b>No sync.</b> Bookmarks and settings live in the profile folder on that machine.</li>
+      <li><b>No EasyList.</b> Blocking is a hostname list plus 42 curated selectors. An ad served from the page's own host, or injected inside a shadow root, survives.</li>
+      <li><b>English speech only,</b> and the tiny model mishears short words. The transcript is always on screen so you can see what it heard.</li>
+      <li><b>The assistant needs your key,</b> and the page text goes to whichever provider you point it at.</li>
+      <li><b>No auto-update, and the exe is unsigned.</b> SmartScreen warns the first time, and updating means unzipping a newer build over the folder.</li>
+      <li><b>Windows only.</b> macOS and Linux are not built. Android does not exist here.</li>
+    </ul>
+  </section>
+
+  <section class="block close">
+    <h2>It is MIT. Take it apart.</h2>
+    <p>
+      Source, issues and the build script are on GitHub. The site you are reading is a static folder in the same
+      repository, served by GitHub Pages.
+    </p>
+    <p class="fine">UMBRA · MIT licence · a project by Mahmoud Hazem</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <img src="assets/logo.png" alt="" width="18" height="18" />
+  <span>UMBRA · shadow browser</span>
+</footer>
+
+</body>
+</html>

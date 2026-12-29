@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Umbra smoke page</title>
+<style>
+  body { margin: 0; background: #101614; color: #e7efe9; font: 16px/1.6 system-ui; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+  h1 { font-size: 26px; margin: 0 0 10px; }
+  .ok { color: #6fdcab; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Umbra smoke page</h1>
+    <p>This page exists so the CI run can prove three things: a window opened, a tab loaded a document, and the blocker cancelled a request.</p>
+    <p id="state">waiting for the blocked request...</p>
+    <img src="https://doubleclick.net/pixel.gif?smoke=1" style="display:none"
+         onerror="document.getElementById('state').textContent='blocked request observed'"
+         onload="document.getElementById('state').textContent='request went through'">
+  </div>
+</body>
+</html>
