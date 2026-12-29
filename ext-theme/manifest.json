@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "UMBRA Ember theme",
+  "version": "0.1.0",
+  "description": "Colours Chromium's own frame to match UMBRA's Ember preset.",
+  "theme": {
+    "colors": {
+      "frame": [10, 12, 11],
+      "frame_inactive": [16, 20, 18],
+      "toolbar": [16, 20, 18],
+      "tab_text": [233, 238, 233],
+      "tab_background_text": [139, 151, 143],
+      "bookmark_text": [233, 238, 233],
+      "toolbar_button_icon": [200, 210, 203],
+      "omnibox_background": [12, 16, 14],
+      "omnibox_text": [233, 238, 233],
+      "ntp_background": [10, 12, 11],
+      "ntp_text": [233, 238, 233]
+    },
+    "properties": { "ntp_logo_alternate": 1 }
+  }
+}

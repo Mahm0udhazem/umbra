@@ -16,8 +16,8 @@
     "suggest_url": "https://duckduckgo.com/ac/?q={searchTerms}&type=list"
   },
   "distribution": {
-    "skip_first_run_ui": false,
-    "show_welcome_page": true,
+    "skip_first_run_ui": true,
+    "show_welcome_page": false,
     "import_bookmarks": true,
     "import_history": false,
     "import_search_engine": false,

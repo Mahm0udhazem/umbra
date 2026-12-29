@@ -18,10 +18,18 @@ function apply(preset) {
   root.style.setProperty('--panel-2', p.panel);
 }
 
-chrome.storage.local.get(['preset'], (s) => apply(s.preset || 'ember'));
+const forced = new URLSearchParams(location.search).get('preset');
+const hasExt = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
+if (hasExt) {
+  chrome.storage.local.get(['preset'], (s) => apply(forced || s.preset || 'ember'));
+} else {
+  apply(forced || 'ember');
+}
+if (hasExt) {
 chrome.storage.onChanged.addListener((c) => {
   if (c.preset) apply(c.preset.newValue);
 });
+}
 
 const KEYWORDS = {
   meet: 'https://meet.google.com/',

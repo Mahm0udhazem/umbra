@@ -12,5 +12,5 @@ VIAddVersionKey "FileVersion" "0.1.0.0"
 VIAddVersionKey "LegalCopyright" "MIT"
 Section
   SetOutPath "$EXEDIR"
-  Exec '"$EXEDIR\chrome.exe" --load-extension="$EXEDIR\ext" --user-data-dir="$LOCALAPPDATA\UMBRA\profile"'
+  Exec '"$EXEDIR\chrome.exe" --no-first-run --no-default-browser-check --load-extension="$EXEDIR\ext,$EXEDIR\ext-theme" --user-data-dir="$LOCALAPPDATA\UMBRA\profile"'
 SectionEnd

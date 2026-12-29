@@ -320,3 +320,11 @@ ol.steps-list li { margin: 8px 0; color: var(--muted); }
 .presets .sw { display: block; height: 34px; border-radius: 9px; margin-bottom: 10px; }
 .presets b { display: block; font-size: 13.5px; color: var(--text); }
 .presets i { font-style: normal; color: var(--muted); font-size: 12px; }
+
+.dl { gap: 16px; margin: 26px 0 16px; }
+.dl .btn { padding: 26px 24px; border-radius: 18px; background: linear-gradient(180deg, var(--surface-alt), var(--surface)); }
+.dl .btn b { font-size: 19px; margin-bottom: 6px; }
+.dl .btn span { font-size: 13px; }
+.dl .btn.primary { background: linear-gradient(180deg, #2a1c0f, #1a1208); border-color: var(--accent); box-shadow: 0 0 0 1px rgba(181,121,63,.25), 0 10px 40px rgba(181,121,63,.10); }
+.dl .btn.primary b { color: #f0d3ae; }
+.dl .btn:hover { transform: translateY(-3px); }
