@@ -53,7 +53,7 @@ CI does the same thing on a tag, see `.github/workflows/build-windows.yml`.
 ## Honest limits in v1
 
 - No sync. Bookmarks and settings live in the profile folder on that machine.
-- No Chrome Web Store. Extensions are not supported.
+- No Chrome Web Store **in the Electron build**. Electron has no extension system; the Chromium package exists for that.
 - Blocking is hostname plus a curated selector list. It is not EasyList: no procedural rules, no scriptlet injection, no per-frame selectors, and a paid placement with no ad-network markup is left alone. Ads served from the same host as the page, or injected inside a shadow root, also survive.
 - Voice understands English only (whisper tiny.en), and the tiny model mishears short words; the transcript is always shown so you can see what it heard.
 - The assistant needs your own API key and sends the page text to that endpoint.
@@ -67,8 +67,33 @@ CI does the same thing on a tag, see `.github/workflows/build-windows.yml`.
 
 ## Website
 
-`site/` is the static site for GitHub Pages. Arabic by default, English with the toggle in the header.
+`site/` is the static site for GitHub Pages: static HTML and CSS, no build step, English only. Pages publishes it from `site/` through `.github/workflows/pages.yml`.
 
 ## Licence
 
 MIT, see LICENSE.
+
+## The Chromium package
+
+`chromium/` builds a second, separate product from the same repository: the official Chromium build for Windows x64, wrapped with UMBRA's start page, presets, call buttons and assistant.
+
+- `scripts/build-chromium.mjs` fetches `chrome-win.zip` from Google's snapshot storage, verifies it against the md5 Google publishes in the response headers, prunes the test binaries that ship in the snapshot, and stages the package.
+- `scripts/brand-exe.mjs` sets the icon and the version metadata inside `chrome.exe`. The upstream build is unsigned, so nothing is invalidated; the icon and the product name become UMBRA.
+- `ext/` is the extension: MV3, no build step, the start page, the seven presets, the call buttons and the assistant with its off switch.
+- `chromium/Update-Umbra.ps1` is the updater: it asks for the newest snapshot, verifies it, swaps the program files and leaves the profile alone.
+- `installer/umbra.nsi` is the NSIS installer, and `installer/launcher.nsi` builds the small `UMBRA.exe` launcher that starts Chromium with our extension and our profile directory.
+- `.github/workflows/build-chromium.yml` does all of it on a Windows runner and attaches the results to a release.
+
+The Chromium binaries themselves are upstream, unsigned, and are included in our signed installer as upstream files. Everything else in the package is built from this repository.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- **Authors / committers:** [Mahmoud Hazem (@Mahm0udhazem)](https://github.com/Mahm0udhazem) - the repository owner, trusted to modify the source without additional review.
+- **Reviewers:** [Mahmoud Hazem (@Mahm0udhazem)](https://github.com/Mahm0udhazem) - every pull request from anyone else is reviewed by the maintainer before merge.
+- **Approvers:** [Mahmoud Hazem (@Mahm0udhazem)](https://github.com/Mahm0udhazem) - every signing request for a release is approved manually by the maintainer.
+
+All team members use multi-factor authentication for GitHub and for SignPath.
+
+**Privacy policy.** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. Concretely: the browser sends nothing to us, there is no telemetry and no account. Two features talk to the network and only when you ask them to - the assistant, which is off until you switch it on and send your own API key, and the updater, which asks Google's Chromium snapshot storage for a new build when you run it. Extension installs and page loads go to the sites you choose, as in any browser.

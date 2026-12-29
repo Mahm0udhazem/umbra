@@ -1,0 +1,104 @@
+name: Chromium package
+
+# Builds the Windows package and the installer from this repository on a Windows
+# runner, so the signed artifact is the one the repository produces, not one
+# assembled on a maintainer's machine.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch the official Chromium build and verify it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $rev = (Invoke-WebRequest -UseBasicParsing 'https://storage.googleapis.com/chromium-browser-snapshots/Win_x64/LAST_CHANGE').Content.Trim()
+          "CHROMIUM_REV=$rev" | Out-File -FilePath $env:GITHUB_ENV -Append
+          $url = "https://storage.googleapis.com/chromium-browser-snapshots/Win_x64/$rev/chrome-win.zip"
+          $head = Invoke-WebRequest -UseBasicParsing -Method Head $url
+          $published = ($head.Headers['x-goog-hash'] | Where-Object { $_ -like 'md5=*' }) -replace '^md5=', ''
+          Write-Host "revision $rev, published md5 $published"
+          Invoke-WebRequest -UseBasicParsing -OutFile chrome-win.zip $url
+          $md5 = [System.Security.Cryptography.MD5]::Create()
+          $actual = [Convert]::ToBase64String($md5.ComputeHash([System.IO.File]::ReadAllBytes('chrome-win.zip')))
+          if ($actual -ne $published) { throw "Checksum mismatch: published $published, downloaded $actual" }
+          Expand-Archive chrome-win.zip -DestinationPath stage
+          Remove-Item chrome-win.zip
+
+      - name: Prune the test binaries that ship in the snapshot
+        shell: pwsh
+        run: |
+          $drop = @('interactive_ui_tests.exe','setup.exe','chrome_wer.dll','elevated_tracing_service.exe','elevation_service.exe','First Run')
+          foreach ($f in $drop) { Remove-Item (Join-Path 'stage/chrome-win' $f) -Force -ErrorAction SilentlyContinue }
+          foreach ($d in @('MEIPreload','IwaKeyDistribution')) { Remove-Item (Join-Path 'stage/chrome-win' $d) -Recurse -Force -ErrorAction SilentlyContinue }
+
+      - name: Install build dependencies
+        run: npm ci --omit=optional
+
+      - name: Brand chrome.exe with UMBRA metadata
+        run: node scripts/brand-exe.mjs stage/chrome-win/chrome.exe assets/icon.ico 0.1.0
+
+      - name: Assemble the package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force chromium/Umbra | Out-Null
+          Copy-Item stage/chrome-win/* chromium/Umbra -Recurse -Force
+          Copy-Item ext chromium/Umbra/ext -Recurse -Force
+          Copy-Item chromium/master_preferences chromium/Umbra/master_preferences -Force
+          Copy-Item chromium/Update-Umbra.ps1 chromium/Umbra/Update-Umbra.ps1 -Force
+          $ver = (Get-Item chromium/Umbra/chrome.exe).VersionInfo.ProductVersion
+          "rev=$env:CHROMIUM_REV`nchromium=$ver`nbuilt=$env:GITHUB_SHA" | Set-Content chromium/Umbra/version.txt -Encoding UTF8
+          Get-ChildItem chromium/Umbra | Measure-Object | Select-Object -ExpandProperty Count
+
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+
+      - name: Build the launcher and the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $makensis = 'C:\Program Files (x86)\NSIS\makensis.exe'
+          & $makensis chromium/installer/launcher.nsi
+          if ($LASTEXITCODE -ne 0) { throw 'launcher build failed' }
+          Copy-Item chromium/installer/UMBRA.exe chromium/Umbra/UMBRA.exe -Force
+          & $makensis chromium/installer/umbra.nsi
+          if ($LASTEXITCODE -ne 0) { throw 'installer build failed' }
+
+      - name: Record the hashes
+        shell: pwsh
+        run: |
+          Get-ChildItem chromium/installer/*.exe | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$($_.Name)  $h  $($_.Length) bytes" | Tee-Object -FilePath SHA256SUMS.txt -Append
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: umbra-windows
+          path: |
+            chromium/installer/Umbra-Setup-*.exe
+            SHA256SUMS.txt
+          retention-days: 14
+
+      - name: Attach the installer to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            chromium/installer/Umbra-Setup-*.exe
+            SHA256SUMS.txt
