@@ -21,6 +21,24 @@ chrome.runtime.onInstalled.addListener(async () => {
   if (Object.keys(patch).length) await chrome.storage.local.set(patch);
 });
 
+// A tab opened before the extension registered its new tab override shows the
+// browser's own page. Reload those once the worker is up, so the first window is
+// ours too.
+async function fixStaleNewTabs() {
+  try {
+    const tabs = await chrome.tabs.query({});
+    for (const t of tabs) {
+      if (t.url && t.url.startsWith('chrome://newtab')) {
+        await chrome.tabs.update(t.id, { url: 'chrome://newtab/' }).catch(function () {});
+      }
+    }
+  } catch (e) {}
+}
+
+chrome.runtime.onStartup.addListener(fixStaleNewTabs);
+chrome.runtime.onInstalled.addListener(fixStaleNewTabs);
+setTimeout(fixStaleNewTabs, 1200);
+
 chrome.commands.onCommand.addListener(async (name) => {
   if (name !== 'open-assistant') return;
   const win = await chrome.windows.getCurrent();
