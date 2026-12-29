@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>UMBRA assistant</title>
+<link rel="stylesheet" href="shared.css" />
+<style>
+  body { padding: 14px; }
+  .top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .top img { width: 26px; height: 26px; border-radius: 8px; }
+  .top b { letter-spacing: 3px; font-size: 12px; }
+  .top .state { margin-left: auto; font-size: 11px; color: var(--muted); }
+  .off { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--panel); }
+  .off h3 { margin: 0 0 6px; font-size: 13px; }
+  .off p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+  .row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .row button, .row a.btn {
+    flex: 1; height: 32px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--fg); text-decoration: none;
+    display: grid; place-items: center; font-size: 12px;
+  }
+  .row button:hover, .row a.btn:hover { border-color: var(--accent2); }
+  form { display: flex; gap: 6px; margin: 10px 0; }
+  input[type=text] { flex: 1; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel-2); color: var(--fg); padding: 0 10px; font: inherit; outline: none; }
+  input[type=text]:focus { border-color: var(--accent2); box-shadow: 0 0 0 1px var(--ring); }
+  .send { width: 64px; border-radius: 9px; border: 1px solid var(--accent2); background: var(--panel-2); color: var(--fg); }
+  #log { display: grid; gap: 8px; margin-bottom: 8px; }
+  .msg { padding: 9px 11px; border-radius: 10px; font-size: 12.5px; white-space: pre-wrap; }
+  .me { background: var(--panel-2); border: 1px solid var(--line); }
+  .it { background: transparent; border: 1px solid var(--accent2); }
+  .err { color: #ff8a8a; font-size: 12px; }
+  .mic { width: 100%; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font-size: 12px; }
+  .mic.on { border-color: var(--accent2); box-shadow: 0 0 16px var(--ring); }
+  label.chk { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); margin: 8px 0; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <img id="mark" src="icon48.png" alt="" />
+    <b>UMBRA</b>
+    <span class="state" id="state">checking…</span>
+  </div>
+
+  <div id="offView" class="off" hidden>
+    <h3>The assistant is off</h3>
+    <p>No key is stored in use and nothing is sent anywhere. Turn it on and add your own key when you want it.</p>
+    <div class="row"><a class="btn" href="options.html" target="_blank">Open settings</a></div>
+  </div>
+
+  <div id="onView" hidden>
+    <div id="log"></div>
+    <form id="askForm">
+      <input type="text" id="q" placeholder="Ask about this page, or type a command" autocomplete="off" />
+      <button class="send" type="submit">Ask</button>
+    </form>
+    <label class="chk"><input type="checkbox" id="withPage" checked /> send the page text with the question</label>
+    <button class="mic" id="mic">Hold to talk</button>
+    <div class="row" style="margin-top:10px">
+      <button data-cmd="new">New tab</button>
+      <button data-cmd="close">Close tab</button>
+      <button data-cmd="reload">Reload</button>
+    </div>
+    <div class="row">
+      <button data-call="meet">Meet</button>
+      <button data-call="wa">WhatsApp</button>
+      <button data-call="teams">Teams</button>
+      <button data-call="dc">Discord</button>
+    </div>
+  </div>
+  <script src="presets.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

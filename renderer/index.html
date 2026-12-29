@@ -5,6 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
   <title>Umbra</title>
   <link rel="stylesheet" href="chrome.css" />
+  <link rel="stylesheet" href="presets.css" />
 </head>
 <body>
 <div class="app" id="app" data-theme="ember" data-side="left">
@@ -109,9 +110,17 @@
         <label class="field">
           <span>Theme</span>
           <select id="themeSelect">
-            <option value="ember">Ember (brown and green)</option>
-            <option value="ash">Ash (graphite and green)</option>
-            <option value="jade">Jade (deep green)</option>
+            <optgroup label="Base">
+              <option value="ember">Ember (brown and green)</option>
+              <option value="ash">Ash (graphite and green)</option>
+              <option value="jade">Jade (deep green)</option>
+            </optgroup>
+            <optgroup label="Game presets">
+              <option value="minecraft">Minecraft (grass, dirt and stone)</option>
+              <option value="valorant">Valorant (signal red on navy)</option>
+              <option value="rocketleague">Rocket League (orange against blue)</option>
+              <option value="chess">Chess (ivory on walnut)</option>
+            </optgroup>
           </select>
         </label>
         <label class="field">

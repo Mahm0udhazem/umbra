@@ -68,14 +68,15 @@
 
     <p class="hint"><kbd>Ctrl</kbd>+<kbd>T</kbd> new tab · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> assistant · hold the mic and say "open meet"</p>
   </div>
+  <script src="presets.js"></script>
   <script>
     (function () {
       var theme = new URLSearchParams(location.search).get('theme') || 'ember';
-      var accents = {
-        ember: { glow: 'rgba(63,174,122,0.12)', brown: 'rgba(181,121,63,0.10)', ring: 'rgba(63,174,122,0.28)' },
-        ash: { glow: 'rgba(72,200,150,0.12)', brown: 'rgba(150,160,165,0.10)', ring: 'rgba(72,200,150,0.26)' },
-        jade: { glow: 'rgba(86,192,140,0.16)', brown: 'rgba(60,120,90,0.12)', ring: 'rgba(86,192,140,0.32)' }
-      };
+      var presets = (window.UMBRA_PRESETS || {});
+      var accents = {};
+      Object.keys(presets).forEach(function (k) {
+        accents[k] = { glow: presets[k].art1, brown: presets[k].art2, ring: presets[k].ring };
+      });
       var a = accents[theme] || accents.ember;
       document.getElementById('ntMark').src = '../assets/logo-' + theme + '.png';
       document.body.style.background =

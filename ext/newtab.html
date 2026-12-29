@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>New tab</title>
+<link rel="stylesheet" href="shared.css" />
+<style>
+  body { display: grid; place-items: center; }
+  .wrap { width: min(720px, 86vw); text-align: center; }
+  .mark { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 0 46px var(--ring); }
+  h1 { margin: 18px 0 4px; font-size: 22px; letter-spacing: 8px; font-weight: 700; }
+  p.tag { margin: 0 0 26px; color: var(--muted); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; }
+  form { display: flex; gap: 8px; margin-bottom: 26px; }
+  input[type=search] {
+    flex: 1; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--fg); padding: 0 14px; font: inherit; outline: none;
+  }
+  input[type=search]:focus { border-color: var(--accent2); box-shadow: 0 0 0 1px var(--ring), 0 0 22px var(--ring); }
+  .go {
+    height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--accent2);
+    background: linear-gradient(180deg, var(--panel-2), var(--panel)); color: var(--fg);
+  }
+  .calls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  a.call {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 14px 8px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--fg); text-decoration: none; font-size: 12px;
+    transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  a.call:hover { transform: translateY(-2px); border-color: var(--accent2); box-shadow: 0 0 22px var(--ring); }
+  a.call .dot { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; font-size: 12px; background: var(--panel-2); color: var(--accent2); }
+  .hint { margin-top: 26px; color: var(--muted); font-size: 11.5px; }
+  kbd { border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <img class="mark" id="mark" src="icon128.png" alt="" />
+    <h1>UMBRA</h1>
+    <p class="tag">shadow browser</p>
+    <form id="search">
+      <input type="search" id="q" placeholder="Search the web, or type meet / wa / teams / dc" autofocus />
+      <button class="go" type="submit">Search</button>
+    </form>
+    <div class="calls">
+      <a class="call" href="https://meet.google.com/"><span class="dot">M</span>Meet</a>
+      <a class="call" href="https://web.whatsapp.com/"><span class="dot">W</span>WhatsApp</a>
+      <a class="call" href="https://teams.microsoft.com/v2/"><span class="dot">T</span>Teams</a>
+      <a class="call" href="https://discord.com/app"><span class="dot">D</span>Discord</a>
+    </div>
+    <p class="hint"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> assistant · presets and the assistant switch live in the UMBRA settings</p>
+  </div>
+  <script src="presets.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>

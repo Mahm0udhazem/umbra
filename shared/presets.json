@@ -1,0 +1,51 @@
+{
+  "ember": {
+    "name": "Ember", "note": "brown and green", "group": "base",
+    "bg": "#0a0c0b", "panel": "#101412", "panel2": "#141917", "line": "#1e2622", "field": "#0c100e",
+    "fg": "#e9eee9", "muted": "#8b978f", "accent": "#b5793f", "accent2": "#3fae7a",
+    "glow": "rgba(63, 174, 122, 0.55)", "glowSoft": "rgba(63, 174, 122, 0.16)",
+    "art1": "rgba(63, 174, 122, 0.12)", "art2": "rgba(181, 121, 63, 0.10)", "ring": "rgba(63, 174, 122, 0.28)"
+  },
+  "ash": {
+    "name": "Ash", "note": "graphite and green", "group": "base",
+    "bg": "#0a0b0c", "panel": "#101213", "panel2": "#16191b", "line": "#232a2d", "field": "#0b0d0e",
+    "fg": "#e8ecee", "muted": "#8d979c", "accent": "#b9c3c9", "accent2": "#48c896",
+    "glow": "rgba(72, 200, 150, 0.50)", "glowSoft": "rgba(72, 200, 150, 0.14)",
+    "art1": "rgba(72, 200, 150, 0.12)", "art2": "rgba(150, 160, 165, 0.10)", "ring": "rgba(72, 200, 150, 0.26)"
+  },
+  "jade": {
+    "name": "Jade", "note": "deep green", "group": "base",
+    "bg": "#07100c", "panel": "#0b1611", "panel2": "#0f1c16", "line": "#1a2a22", "field": "#08120d",
+    "fg": "#e6f1e9", "muted": "#83a191", "accent": "#56c08c", "accent2": "#2f7d5c",
+    "glow": "rgba(86, 192, 140, 0.60)", "glowSoft": "rgba(86, 192, 140, 0.16)",
+    "art1": "rgba(86, 192, 140, 0.16)", "art2": "rgba(60, 120, 90, 0.12)", "ring": "rgba(86, 192, 140, 0.32)"
+  },
+  "minecraft": {
+    "name": "Minecraft", "note": "grass, dirt and stone", "group": "game",
+    "bg": "#12140f", "panel": "#1a1d16", "panel2": "#20241b", "line": "#2c3325", "field": "#0f120c",
+    "fg": "#eaf0e2", "muted": "#9aa88c", "accent": "#7cb342", "accent2": "#8d6e63",
+    "glow": "rgba(124, 179, 66, 0.55)", "glowSoft": "rgba(124, 179, 66, 0.16)",
+    "art1": "rgba(124, 179, 66, 0.14)", "art2": "rgba(141, 110, 99, 0.14)", "ring": "rgba(124, 179, 66, 0.30)"
+  },
+  "valorant": {
+    "name": "Valorant", "note": "signal red on navy", "group": "game",
+    "bg": "#0b1118", "panel": "#0f1923", "panel2": "#132230", "line": "#1e2f3d", "field": "#0a1017",
+    "fg": "#ece8e1", "muted": "#8fa0ad", "accent": "#ff4655", "accent2": "#53b4a4",
+    "glow": "rgba(255, 70, 85, 0.50)", "glowSoft": "rgba(255, 70, 85, 0.15)",
+    "art1": "rgba(255, 70, 85, 0.15)", "art2": "rgba(83, 180, 164, 0.10)", "ring": "rgba(255, 70, 85, 0.30)"
+  },
+  "rocketleague": {
+    "name": "Rocket League", "note": "orange against blue", "group": "game",
+    "bg": "#0a1120", "panel": "#101a2c", "panel2": "#152238", "line": "#1f3049", "field": "#0a1019",
+    "fg": "#e9eef7", "muted": "#8b9bb5", "accent": "#ff8a1f", "accent2": "#2f7fe0",
+    "glow": "rgba(255, 138, 31, 0.50)", "glowSoft": "rgba(255, 138, 31, 0.15)",
+    "art1": "rgba(255, 138, 31, 0.15)", "art2": "rgba(47, 127, 224, 0.14)", "ring": "rgba(255, 138, 31, 0.30)"
+  },
+  "chess": {
+    "name": "Chess", "note": "ivory on walnut", "group": "game",
+    "bg": "#14130f", "panel": "#1b1a15", "panel2": "#22211a", "line": "#302e24", "field": "#12110d",
+    "fg": "#efeadd", "muted": "#a29b86", "accent": "#e0d3ae", "accent2": "#c9a227",
+    "glow": "rgba(201, 162, 39, 0.42)", "glowSoft": "rgba(201, 162, 39, 0.14)",
+    "art1": "rgba(224, 211, 174, 0.10)", "art2": "rgba(201, 162, 39, 0.12)", "ring": "rgba(201, 162, 39, 0.28)"
+  }
+}

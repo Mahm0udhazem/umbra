@@ -1,0 +1,18 @@
+:root {
+  --bg: #0a0c0b; --panel: #101412; --panel-2: #141917; --line: #1e2622;
+  --fg: #e9eee9; --muted: #8b978f; --accent: #b5793f; --accent2: #3fae7a;
+  --art1: rgba(63,174,122,.12); --art2: rgba(181,121,63,.10); --ring: rgba(63,174,122,.28);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background:
+    radial-gradient(900px 500px at 50% -10%, var(--art1), transparent 70%),
+    radial-gradient(700px 400px at 80% 110%, var(--art2), transparent 70%),
+    var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+a { color: var(--accent2); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+button { font: inherit; cursor: pointer; }

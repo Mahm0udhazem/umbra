@@ -1,0 +1,103 @@
+'use strict';
+const P = globalThis.UMBRA_PRESETS;
+const root = document.documentElement;
+
+function paint(preset) {
+  const p = P[preset] || P.ember;
+  const map = { bg: p.bg, panel: p.panel, line: p.line, fg: p.fg, muted: p.muted, accent: p.accent, accent2: p.accent2, art1: p.art1, art2: p.art2, ring: p.ring };
+  for (const [k, v] of Object.entries(map)) root.style.setProperty('--' + k, v);
+}
+
+const stateEl = document.getElementById('state');
+const offView = document.getElementById('offView');
+const onView = document.getElementById('onView');
+const log = document.getElementById('log');
+
+function render(s) {
+  paint(s.preset);
+  const on = Boolean(s.assistantEnabled && s.apiKey);
+  stateEl.textContent = on ? 'on' : (s.assistantEnabled ? 'on, no key' : 'off');
+  offView.hidden = on;
+  onView.hidden = !on;
+}
+
+chrome.runtime.sendMessage({ type: 'settings' }, (s) => {
+  if (s) render(s);
+});
+chrome.storage.onChanged.addListener(() => {
+  chrome.runtime.sendMessage({ type: 'settings' }, (s) => { if (s) render(s); });
+});
+
+function bubble(text, mine) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (mine ? 'me' : 'it');
+  d.textContent = text;
+  log.appendChild(d);
+  d.scrollIntoView({ block: 'end' });
+  return d;
+}
+
+const COMMANDS = { 'new tab': 'new', 'close tab': 'close', reload: 'reload', back: 'back', forward: 'forward' };
+
+async function send(text) {
+  if (!text) return;
+  const cmd = COMMANDS[text.toLowerCase()];
+  if (cmd) {
+    await chrome.runtime.sendMessage({ type: 'command', cmd: cmd });
+    bubble(text, true);
+    bubble('Done.', false);
+    return;
+  }
+  bubble(text, true);
+  const withPage = document.getElementById('withPage').checked;
+  const tab = await chrome.tabs.query({ active: true, currentWindow: true });
+  const pending = bubble('…', false);
+  chrome.runtime.sendMessage({ type: 'ask', question: text, withPage: withPage, tabId: tab[0] && tab[0].id }, (r) => {
+    if (!r || !r.ok) {
+      pending.className = 'msg err';
+      pending.textContent = !r ? 'no answer' : r.error === 'off' ? 'The assistant is off.' : r.error === 'nokey' ? 'No key set.' : 'Request failed: ' + r.error;
+      return;
+    }
+    pending.textContent = r.text || '(empty)';
+  });
+}
+
+document.getElementById('askForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const el = document.getElementById('q');
+  const v = el.value.trim();
+  el.value = '';
+  send(v);
+});
+
+document.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('click', () => send(b.dataset.cmd === 'new' ? 'new tab' : b.dataset.cmd === 'close' ? 'close tab' : b.dataset.cmd)));
+document.querySelectorAll('[data-call]').forEach((b) => b.addEventListener('click', () => chrome.runtime.sendMessage({ type: 'call', id: b.dataset.call })));
+
+// Voice: the browser's own recognizer when it is there, and an honest message when it is not.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = document.getElementById('mic');
+if (!SR) {
+  mic.disabled = true;
+  mic.textContent = 'Voice is not available in this build';
+} else {
+  let rec = null;
+  const start = () => {
+    rec = new SR();
+    rec.lang = 'en-US';
+    rec.interimResults = true;
+    rec.onresult = (ev) => {
+      const t = Array.from(ev.results).map((r) => r[0].transcript).join('').trim();
+      document.getElementById('q').value = t;
+      if (ev.results[0].isFinal) send(t);
+    };
+    rec.onerror = () => { mic.classList.remove('on'); mic.textContent = 'Hold to talk'; };
+    rec.onend = () => { mic.classList.remove('on'); mic.textContent = 'Hold to talk'; };
+    rec.start();
+    mic.classList.add('on');
+    mic.textContent = 'Listening…';
+  };
+  const stop = () => { if (rec) { rec.stop(); rec = null; } };
+  mic.addEventListener('mousedown', start);
+  mic.addEventListener('mouseup', stop);
+  mic.addEventListener('mouseleave', stop);
+}

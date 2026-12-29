@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>UMBRA settings</title>
+<link rel="stylesheet" href="shared.css" />
+<style>
+  body { padding: 26px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 15px; letter-spacing: 5px; margin: 0 0 2px; }
+  p.sub { color: var(--muted); font-size: 12px; margin: 0 0 22px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin: 26px 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .tile { text-align: left; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+  .tile.on { border-color: var(--accent2); box-shadow: 0 0 0 1px var(--ring), 0 0 22px var(--ring); }
+  .tile b { display: block; font-size: 13px; }
+  .tile span { color: var(--muted); font-size: 11.5px; }
+  .swatch { height: 26px; border-radius: 8px; margin-bottom: 8px; }
+  .box { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 14px; }
+  label.row { display: flex; align-items: center; gap: 10px; font-size: 13px; margin-bottom: 10px; }
+  input[type=password], input[type=text] { width: 100%; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel-2); color: var(--fg); padding: 0 10px; font: inherit; outline: none; }
+  input:focus { border-color: var(--accent2); box-shadow: 0 0 0 1px var(--ring); }
+  .hint { color: var(--muted); font-size: 11.5px; margin: 8px 0 0; }
+  .saved { color: var(--accent2); font-size: 12px; margin-left: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>UMBRA</h1>
+  <p class="sub">Presets, and the assistant switch.</p>
+
+  <h2>Theme preset</h2>
+  <div class="grid" id="presets"></div>
+
+  <h2>Assistant</h2>
+  <div class="box">
+    <label class="row"><input type="checkbox" id="enabled" /> Assistant on</label>
+    <p class="hint">Off by default. While it is off, no key is used and no request leaves the browser. Turning it on and adding a key are two separate steps on purpose.</p>
+    <div style="height:12px"></div>
+    <label class="row" style="display:block">Your API key
+      <input type="password" id="key" placeholder="AIza…" spellcheck="false" style="margin-top:6px" />
+    </label>
+    <p class="hint">Stored in this browser profile only. The key is sent to the endpoint you choose, and nowhere else.</p>
+    <div style="height:10px"></div>
+    <label class="row" style="display:block">Endpoint
+      <input type="text" id="endpoint" spellcheck="false" style="margin-top:6px" />
+    </label>
+    <div style="height:10px"></div>
+    <label class="row" style="display:block">Model
+      <input type="text" id="model" spellcheck="false" style="margin-top:6px" />
+    </label>
+    <p class="hint" id="savedNote"></p>
+  </div>
+</div>
+<script src="presets.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
