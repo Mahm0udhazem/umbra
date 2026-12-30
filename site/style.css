@@ -79,6 +79,8 @@ code {
   width: 26px; height: 26px;
   filter: drop-shadow(0 0 6px var(--ring));
   animation: breathe 6s var(--ease) infinite;
+  /* The mark is drawn on black, so screen blending drops the box and keeps the glow. */
+  mix-blend-mode: screen;
 }
 
 @keyframes breathe {
@@ -126,6 +128,7 @@ h1 {
   margin-bottom: 22px;
   filter: drop-shadow(0 0 22px var(--ring));
   animation: breathe 6s var(--ease) infinite;
+  mix-blend-mode: screen;
 }
 
 .numbers {
