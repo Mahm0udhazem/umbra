@@ -155,6 +155,38 @@ jobs:
             }
           }
 
+          if (mode === 'block') {
+            const page = pages[0];
+            const target = 'https://doubleclick.net/';
+            let blocked = 'no';
+            try {
+              await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 45000 });
+            } catch (e) {
+              blocked = /ERR_BLOCKED_BY_CLIENT|ERR_FAILED|ERR_ABORTED/.test(String(e.message)) ? 'yes' : 'error: ' + e.message;
+            }
+            log('BLOCK blocked=' + blocked + ' url=' + page.url());
+            await shot(page, '07-block-blocked');
+            const sw = browser.targets().find((t) => t.type() === 'service_worker' && /chrome-extension:\/\/[a-p]{32}\/background\.js/.test(t.url()));
+            if (sw) {
+              const w = await sw.worker();
+              const r = await w.evaluate(async () => {
+                await chrome.storage.local.set({ blockOff: ['doubleclick.net'] });
+                await applyBlockSite('doubleclick.net', true);
+                return true;
+              });
+              log('BLOCK allowlisted=' + JSON.stringify(r));
+              try {
+                await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 45000 });
+              } catch (e) {
+                log('BLOCK allowed-load-error ' + e.message);
+              }
+              log('BLOCK after-allow url=' + page.url());
+              await shot(page, '08-block-allowed');
+            } else {
+              log('BLOCK no service worker target');
+            }
+          }
+
           if (mode === 'dark') {
             const page = pages[0];
             await page.goto('https://example.com', { waitUntil: 'domcontentloaded', timeout: 120000 });
@@ -458,6 +490,12 @@ jobs:
           } else {
             "DEBUGLOG missing at $log" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
           }
+
+      - name: Check blocking and the per-site allow
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          node "$env:RUNNER_TEMP\smoke.mjs" block 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
 
       - name: Check forced dark on a plain page
         continue-on-error: true
