@@ -20,5 +20,9 @@ Section
     CopyFiles /SILENT "$EXEDIR\profile-seed\Local State" "$LOCALAPPDATA\UMBRA\profile\Local State"
     CopyFiles /SILENT "$EXEDIR\profile-seed\Default\Preferences" "$LOCALAPPDATA\UMBRA\profile\Default\Preferences"
   skipSeed:
-  Exec '"$EXEDIR\chrome.exe" --no-first-run --no-default-browser-check --load-extension="$EXEDIR\ext,$EXEDIR\ext-theme" --user-data-dir="$LOCALAPPDATA\UMBRA\profile"'
+  ; Kill the two remaining Chromium marks that are drawn by browser UI rather than
+  ; by our page: the "Customize Chromium" pill and the "Press tab then enter to ask
+  ; AI Mode" hint in the omnibox. Both come from the new-tab footer UI; with the
+  ; footer features off, neither is drawn.
+  Exec '"$EXEDIR\chrome.exe" --no-first-run --no-default-browser-check --disable-features=NewTabPageFooter,NtpFooter,NtpFooterBadgingPolicies --load-extension="$EXEDIR\ext,$EXEDIR\ext-theme" --user-data-dir="$LOCALAPPDATA\UMBRA\profile"'
 SectionEnd
