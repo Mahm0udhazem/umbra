@@ -20,9 +20,12 @@ Section
     CopyFiles /SILENT "$EXEDIR\profile-seed\Local State" "$LOCALAPPDATA\UMBRA\profile\Local State"
     CopyFiles /SILENT "$EXEDIR\profile-seed\Default\Preferences" "$LOCALAPPDATA\UMBRA\profile\Default\Preferences"
   skipSeed:
-  ; Kill the "Customize Chromium" pill: it is drawn by the new-tab footer UI, not
-  ; by our page, and NtpFooter is the single feature that gates it. Measured one at
-  ; a time on a clean profile: NtpFooter removes it, NewTabPageFooter and
-  ; NtpFooterBadgingPolicies change nothing.
-  Exec '"$EXEDIR\chrome.exe" --no-first-run --no-default-browser-check --disable-features=NtpFooter --disable-session-crashed-bubble --load-extension="$EXEDIR\ext,$EXEDIR\ext-theme" --user-data-dir="$LOCALAPPDATA\UMBRA\profile"'
+  ; Two Chromium surfaces that are browser UI, not our page:
+  ; - NtpFooter draws the "Customize Chromium" pill. Measured one at a time on a
+  ;   clean profile: NtpFooter removes it, NewTabPageFooter and
+  ;   NtpFooterBadgingPolicies change nothing.
+  ; - hide-crash-restore-bubble is the switch that suppresses the "Restore pages?
+  ;   Chromium didn't shut down correctly" bubble. The older name,
+  ;   disable-session-crashed-bubble, does nothing on this build.
+  Exec '"$EXEDIR\chrome.exe" --no-first-run --no-default-browser-check --disable-features=NtpFooter --hide-crash-restore-bubble --load-extension="$EXEDIR\ext,$EXEDIR\ext-theme" --user-data-dir="$LOCALAPPDATA\UMBRA\profile"'
 SectionEnd
