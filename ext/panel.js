@@ -76,9 +76,26 @@ document.querySelectorAll('[data-call]').forEach((b) => b.addEventListener('clic
 // Voice: the browser's own recognizer when it is there, and an honest message when it is not.
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const mic = document.getElementById('mic');
+const micNote = document.getElementById('micNote');
+
+// The browser's recogniser needs a speech service behind it, and a wrapped
+// Chromium has none. Say which failure it was instead of going quiet, so the
+// button never looks like it listened when it did not.
+const MIC_ERRORS = {
+  'audio-capture': 'No microphone was found.',
+  network: 'This build has no speech service behind the recogniser.',
+  'service-not-allowed': 'This build has no speech service behind the recogniser.',
+  'not-allowed': 'Microphone permission was refused.',
+  'no-speech': '',
+};
+function micSay(text) {
+  if (micNote) micNote.textContent = text || '';
+}
+
 if (!SR) {
   mic.disabled = true;
   mic.textContent = 'Voice is not available in this build';
+  micSay('This browser has no speech recogniser at all.');
 } else {
   let rec = null;
   const start = () => {
@@ -88,9 +105,14 @@ if (!SR) {
     rec.onresult = (ev) => {
       const t = Array.from(ev.results).map((r) => r[0].transcript).join('').trim();
       document.getElementById('q').value = t;
+      micSay('');
       if (ev.results[0].isFinal) send(t);
     };
-    rec.onerror = () => { mic.classList.remove('on'); mic.textContent = 'Hold to talk'; };
+    rec.onerror = (ev) => {
+      mic.classList.remove('on');
+      mic.textContent = 'Hold to talk';
+      micSay(MIC_ERRORS[ev && ev.error] !== undefined ? MIC_ERRORS[ev.error] : 'Speech failed: ' + ((ev && ev.error) || 'unknown'));
+    };
     rec.onend = () => { mic.classList.remove('on'); mic.textContent = 'Hold to talk'; };
     rec.start();
     mic.classList.add('on');
@@ -146,13 +168,7 @@ function blockState() {
   });
   if (chrome.declarativeNetRequest && chrome.declarativeNetRequest.getEnabledRulesets) {
     chrome.declarativeNetRequest.getEnabledRulesets((ids) => {
-      const on = (ids || []).join(', ') || 'none';
-      fetch(chrome.runtime.getURL('rules/block-meta.json'))
-        .then((r) => r.json())
-        .then((m) => {
-          if (blockRules) blockRules.textContent = 'ruleset ' + on + ' \u00b7 ' + m.rules + ' rules \u00b7 list dated ' + m.date;
-        })
-        .catch(() => { if (blockRules) blockRules.textContent = 'ruleset: ' + on; });
+      if (blockRules) blockRules.textContent = 'rulesets: ' + ((ids || []).join(', ') || 'none');
     });
   }
 }
