@@ -66,7 +66,7 @@ Everything else is ours: start page, presets, assistant, call buttons, shortcuts
 
 ## What does not work yet
 
-- **Nothing has been run on Windows.** The installer, the package and the launcher were built on Linux (NSIS 3.08 from Debian packages) and on the Windows runner, and inspected, but never executed. The first real Windows run is the one that counts.
+- ~~Nothing has been run on Windows.~~ It has now: `.github/workflows/windows-installer-test.yml` builds the package, installs it silently on a `windows-latest` machine, launches the shipped launcher, screenshots the first window, installs an extension from the Chrome Web Store through the UI and writes the whole report to the run page and to the branch `ci/windows-smoke`. The run of 30 December 2026 is green end to end.
 - **Chrome bookmark import is manual.** Chromium does not import on first run: a test with a real Chrome profile on the standard path and a fresh Chromium profile produced no bookmarks file. The importer exists in Settings, Import bookmarks and settings, and the site says so rather than promising a wizard.
 - **Unsigned, and no auto-update service.** `chromium/Update-Umbra.ps1` checks, verifies and swaps files, but the user has to run it; it has never run on Windows.
 - **The assistant needs the user's own key**, and it is off by default by design (`ext/options.html`): the switch and the key are two separate steps.
@@ -77,3 +77,26 @@ Everything else is ours: start page, presets, assistant, call buttons, shortcuts
 ## If you only do one thing
 
 Run the Windows installer on a real Windows machine, install one extension from the store through it, and check the first window shows the UMBRA start page. Everything else in this repository is downstream of that one test passing.
+
+## Where the Chromium package actually stands (30 December 2026)
+
+The package people install is `ext/` + `ext-theme/` + `chromium/installer/`. `main.js`, `preload.js` and `renderer/` are the Electron build, which does not ship in the installer and has no extension support. Anything listed as Electron-only is therefore not in the product he installs.
+
+| What he asked for | State in the Chromium package | Evidence |
+| --- | --- | --- |
+| Name, logo, per-theme logo | works | start page mark, tab favicon, taskbar icon from `chrome.dll`, window title |
+| Start page | works | extension new-tab override, proven on a fresh profile on Windows |
+| Seven colour presets | works | `shared/presets.json` -> `ext/presets.js` |
+| Vertical tabs, either side | **not built** | `--enable-features=VerticalTabs` (and two combos) changed nothing on the installed build; the tab strip is browser UI an extension cannot touch. Profile pref `vertical_tabs.enabled` is seeded in `profile-seed/Default/Preferences` and is under test |
+| Opera GX glow and animation | **partly** | start page only: glow, idle float, hover lift. The frame gets flat colours from `ext-theme`, no glow, no animation |
+| Pinned call buttons | **partly** | tiles on the start page plus typed shortcuts in UMBRA's own search box. No toolbar action, no real omnibox keywords |
+| Push-to-talk voice | **not built** | `ext/panel.js` uses `SpeechRecognition` when the browser has it and otherwise says "Voice is not available in this build". The whisper model is Electron-only |
+| Assistant on his own Gemini key | works | `ext/panel.html` side panel, `gemini-2.5-flash-lite`, off by default, key and switch separate |
+| Our own sync for bookmarks and settings | **not built** | nothing in `ext/` syncs anything. Plan agreed: private gist, classic token with only the `gist` scope in `chrome.storage.local`, per-item last-writer-wins, no polling |
+| Import from his Chrome profile | **manual only** | Chromium does not import on first run; Settings > Import bookmarks and settings |
+| Forced dark on sites with none | **not built** | no injected stylesheet, no flag, no code in the package |
+| Ad and tracker blocking with per-site control | **not built in the package** | `data/blocklist.txt` and `data/cosmetic.txt` are read by the Electron build only. In the Chromium package the blocker is a store extension; uBlock Origin Lite is proven to install and run |
+| Chrome Web Store extensions | works | proven on Windows: uBlock Origin Lite installed through the store UI, listed in `chrome://extensions` |
+| Installer, uninstaller, shortcuts, per-user install | works | silent install exits 0, 267+ files, HKCU entry, desktop and Start Menu shortcuts |
+
+Two Chromium marks are gone from the first screen and should stay gone: the "Customize Chromium" pill (`--disable-features=NtpFooter`) and the "Restore pages? Chromium didn't shut down correctly" bubble (`--hide-crash-restore-bubble`). The third one, the "Press tab then enter to ask AI Mode" hint in the omnibox, is not removable without compiling: every plausible `--disable-features` name was measured and a whole-string patch of the shipped `.pak` found nothing, so the text is assembled at runtime from fragments. Do not re-try it blind; it needs a compiled fork.
