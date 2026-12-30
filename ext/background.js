@@ -173,11 +173,73 @@ chrome.tabs.onUpdated.addListener(function (tabId, info, tab) {
   if (info && info.status === 'complete' && tab && tab.url) applyDark(tabId, tab.url);
 });
 
+
+// ---- Blocking ------------------------------------------------------------
+// The ruleset itself is generated at build time from data/blocklist.txt into
+// rules/block.json and shipped inside the extension. This part only adds the
+// per-site exception: an allowAllRequests rule for the current host, which wins
+// over the block rules because its priority is higher.
+const ALLOW_RULE_ID = 1;
+
+async function blockState() {
+  const s = await chrome.storage.local.get(['blockOff']);
+  return { off: Array.isArray(s.blockOff) ? s.blockOff : [] };
+}
+
+async function applyBlockSite(host, allowed) {
+  const add = allowed && host
+    ? [{ id: ALLOW_RULE_ID, priority: 100, action: { type: 'allowAllRequests' }, condition: { requestDomains: [host], resourceTypes: ['main_frame'] } }]
+    : [];
+  await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [ALLOW_RULE_ID], addRules: add });
+}
+
+async function applyCosmetic(tabId, url) {
+  if (!/^https?:/i.test(url || '')) return;
+  const s = await blockState();
+  const host = hostOf(url);
+  const on = host && s.off.indexOf(host) === -1;
+  try {
+    const res = await fetch(chrome.runtime.getURL('rules/cosmetic.txt'));
+    const text = await res.text();
+    const css = text.split('\n').filter(function (l) { return l.trim() && l.trim()[0] !== '#'; }).join(',') + '{display:none !important}';
+    if (on) {
+      await chrome.scripting.insertCSS({ target: { tabId: tabId }, css: css, origin: 'USER' });
+    } else {
+      await chrome.scripting.removeCSS({ target: { tabId: tabId }, css: css, origin: 'USER' });
+    }
+  } catch (e) {}
+}
+
+chrome.tabs.onUpdated.addListener(function (tabId, info, tab) {
+  if (info && info.status === 'complete' && tab && tab.url) applyCosmetic(tabId, tab.url);
+});
+
 chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
   (async function () {
     if (msg.type === 'ask') {
       const pageText = msg.withPage ? await pageTextOf(msg.tabId) : '';
       reply(await ask({ question: msg.question, pageText: pageText }));
+      return;
+    }
+    if (msg.type === 'block') {
+      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const t = tabs[0];
+      const s = await blockState();
+      if (msg.action === 'toggle-site') {
+        const host = t && t.url ? hostOf(t.url) : '';
+        if (!host) {
+          reply({ ok: false, error: 'nohost' });
+          return;
+        }
+        const off = s.off.indexOf(host) === -1 ? s.off.concat([host]) : s.off.filter(function (h) { return h !== host; });
+        await chrome.storage.local.set({ blockOff: off });
+        const allowed = off.indexOf(host) !== -1;
+        await applyBlockSite(host, allowed);
+        if (t) await applyCosmetic(t.id, t.url);
+        reply({ ok: true, host: host, blocking: !allowed });
+        return;
+      }
+      reply({ ok: true, off: s.off, host: t && t.url ? hostOf(t.url) : '' });
       return;
     }
     if (msg.type === 'dark') {
