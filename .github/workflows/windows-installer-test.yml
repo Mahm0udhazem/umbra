@@ -158,13 +158,19 @@ jobs:
               return { welcome: /gets more done|start chromium|welcome/i.test(t), text: t.slice(0, 200) };
             });
             log('WELCOME ' + JSON.stringify(welcome));
-            const swc = browser.targets().find((t) => t.type() === 'service_worker' && /chrome-extension:\/\/[a-p]{32}\/background\.js/.test(t.url()));
-            if (swc) {
-              const wc = await swc.worker();
-              const cmds = await wc.evaluate(async () => (await chrome.commands.getAll()).map((x) => x.name + '=' + (x.shortcut || '(none)')));
-              log('COMMANDS ' + JSON.stringify(cmds));
-            } else {
-              log('COMMANDS no service worker');
+            // A probe must never be able to fail the run: the start page already
+            // prints the shortcut it read from chrome.commands, so this line is a
+            // second opinion, not the evidence.
+            try {
+              const wc = await extWorker();
+              if (wc) {
+                const cmds = await wc.evaluate(async () => (typeof chrome.commands === 'undefined' ? ['commands-api-missing'] : (await chrome.commands.getAll()).map((x) => x.name + '=' + (x.shortcut || '(none)'))));
+                log('COMMANDS ' + JSON.stringify(cmds));
+              } else {
+                log('COMMANDS no service worker');
+              }
+            } catch (e) {
+              log('COMMANDS fail ' + e.message);
             }
             const wh = await page.evaluateHandle(pick);
             const wel = wh.asElement();
