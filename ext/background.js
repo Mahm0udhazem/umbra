@@ -96,11 +96,105 @@ const CALLS = {
   dc: 'https://discord.com/app',
 };
 
+
+// ---- Forced dark ---------------------------------------------------------
+// Pages that ship no dark theme of their own get a filter-based dark pass, with
+// a per-site off switch. The filter inverts and re-rotates the hue so photos and
+// video come back looking normal.
+const DARK_CSS = [
+  'html { filter: invert(1) hue-rotate(180deg) !important; background: #0b0e0c !important; }',
+  'img, video, picture, canvas, iframe, svg, [style*="background-image"] {',
+  '  filter: invert(1) hue-rotate(180deg) !important;',
+  '}',
+].join('\n');
+
+async function darkSettings() {
+  const s = await chrome.storage.local.get(['darkEnabled', 'darkOff']);
+  return {
+    enabled: s.darkEnabled === undefined ? true : Boolean(s.darkEnabled),
+    off: Array.isArray(s.darkOff) ? s.darkOff : [],
+  };
+}
+
+function hostOf(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch (e) {
+    return '';
+  }
+}
+
+
+async function pageIsLight(tabId) {
+  try {
+    const out = await chrome.scripting.executeScript({
+      target: { tabId: tabId },
+      func: function () {
+        function lum(c) {
+          const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || '');
+          if (!m) return null;
+          return (0.2126 * Number(m[1]) + 0.7152 * Number(m[2]) + 0.0722 * Number(m[3])) / 255;
+        }
+        const body = document.body ? getComputedStyle(document.body).backgroundColor : '';
+        const html = getComputedStyle(document.documentElement).backgroundColor;
+        const l = lum(body) === null ? lum(html) : lum(body);
+        if (l === null) return true;
+        return l > 0.55;
+      },
+    });
+    return out && out[0] ? Boolean(out[0].result) : true;
+  } catch (e) {
+    return true;
+  }
+}
+
+async function applyDark(tabId, url) {
+  if (!/^https?:/i.test(url || '')) return;
+  const s = await darkSettings();
+  const host = hostOf(url);
+  const wanted = s.enabled && host && s.off.indexOf(host) === -1 && (await pageIsLight(tabId));
+  try {
+    if (wanted) {
+      await chrome.scripting.insertCSS({ target: { tabId: tabId }, css: DARK_CSS, origin: 'USER' });
+    } else {
+      await chrome.scripting.removeCSS({ target: { tabId: tabId }, css: DARK_CSS, origin: 'USER' });
+    }
+  } catch (e) {}
+}
+
+chrome.tabs.onUpdated.addListener(function (tabId, info, tab) {
+  if (info && info.status === 'complete' && tab && tab.url) applyDark(tabId, tab.url);
+});
+
 chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
   (async function () {
     if (msg.type === 'ask') {
       const pageText = msg.withPage ? await pageTextOf(msg.tabId) : '';
       reply(await ask({ question: msg.question, pageText: pageText }));
+      return;
+    }
+    if (msg.type === 'dark') {
+      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const t = tabs[0];
+      const s = await darkSettings();
+      if (msg.action === 'toggle-site') {
+        const host = t && t.url ? hostOf(t.url) : '';
+        if (!host) {
+          reply({ ok: false, error: 'nohost' });
+          return;
+        }
+        const off = s.off.indexOf(host) === -1 ? s.off.concat([host]) : s.off.filter(function (h) { return h !== host; });
+        await chrome.storage.local.set({ darkOff: off });
+        if (t) await applyDark(t.id, t.url);
+        reply({ ok: true, host: host, darkOn: off.indexOf(host) === -1 });
+        return;
+      }
+      if (msg.action === 'set') {
+        await chrome.storage.local.set({ darkEnabled: Boolean(msg.enabled) });
+        reply({ ok: true, enabled: Boolean(msg.enabled) });
+        return;
+      }
+      reply({ ok: true, enabled: s.enabled, off: s.off, host: t && t.url ? hostOf(t.url) : '' });
       return;
     }
     if (msg.type === 'settings') {
