@@ -14,12 +14,19 @@ if (!exePath || !icoPath) {
 const exe = ResEdit.NtExecutable.from(fs.readFileSync(exePath), { ignoreCert: true });
 const res = ResEdit.NtExecutableResource.from(exe);
 const ico = ResEdit.Data.IconFile.from(fs.readFileSync(icoPath));
-ResEdit.Resource.IconGroupEntry.replaceIconsForResource(
-  res.entries,
-  1,
-  1033,
-  ico.icons.map((i) => i.data),
-);
+// Replace every icon group in the executable, not just group 1/1033: the window
+// and taskbar icon does not always come from the group an installer would use,
+// and a half-branded exe still shows Chromium's logo on the taskbar.
+const groups = ResEdit.Resource.IconGroupEntry.fromEntries(res.entries);
+for (const g of groups) {
+  ResEdit.Resource.IconGroupEntry.replaceIconsForResource(
+    res.entries,
+    g.id,
+    g.lang,
+    ico.icons.map((i) => i.data),
+  );
+}
+console.log('icon groups replaced:', groups.map((g) => g.id + '/' + g.lang).join(', ') || 'none');
 
 const [vi] = ResEdit.Resource.VersionInfo.fromEntries(res.entries);
 const parts = ver.split('.').map(Number);
