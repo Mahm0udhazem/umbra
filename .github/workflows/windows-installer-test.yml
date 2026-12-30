@@ -442,6 +442,34 @@ jobs:
         run: |
           node "$env:RUNNER_TEMP\smoke.mjs" verify 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
 
+      - name: Publish the screenshots as release assets
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $h = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = 'application/vnd.github+json' }
+          $repo = $env:GITHUB_REPOSITORY
+          $tag = 'ci-evidence'
+          $body = @{ tag_name = $tag; name = 'CI evidence'; body = 'Screenshots and logs from the Windows installer smoke test.'; prerelease = $true } | ConvertTo-Json
+          $rel = $null
+          try {
+            $rel = Invoke-RestMethod -Method Post -Uri "https://api.github.com/repos/$repo/releases" -Headers $h -Body $body -ContentType 'application/json'
+          } catch {
+            try { $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/tags/$tag" -Headers $h } catch { "RELEASE could not create or find $tag : $($_.Exception.Message)" }
+          }
+          if ($rel) {
+            foreach ($f in Get-ChildItem "$env:SHOTS\*.png" -ErrorAction SilentlyContinue) {
+              $name = $f.Name
+              $old = $rel.assets | Where-Object { $_.name -eq $name }
+              if ($old) { try { Invoke-RestMethod -Method Delete -Uri "https://api.github.com/repos/$repo/releases/assets/$($old.id)" -Headers $h } catch {} }
+              try {
+                Invoke-RestMethod -Method Post -Uri "https://uploads.github.com/repos/$repo/releases/$($rel.id)/assets?name=$name" -Headers $h -ContentType 'image/png' -InFile $f.FullName | Out-Null
+                "RELEASE asset $name"
+              } catch { "RELEASE upload failed for $name : $($_.Exception.Message)" }
+            }
+          }
+
       - name: Publish the report on the run page
         if: always()
         shell: pwsh
