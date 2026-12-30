@@ -51,6 +51,27 @@
     </label>
     <p class="hint" id="savedNote"></p>
   </div>
+  <h2>Sync</h2>
+  <div class="box">
+    <label class="row" style="display:block">GitHub token, gist scope
+      <input type="password" id="syncToken" placeholder="ghp_\u2026" spellcheck="false" style="margin-top:6px" />
+    </label>
+    <p class="hint">A classic token with the gist scope. It is stored in this profile only.</p>
+    <div style="height:10px"></div>
+    <label class="row" style="display:block">Gist id
+      <input type="text" id="syncGist" spellcheck="false" style="margin-top:6px" />
+    </label>
+    <div style="height:10px"></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+      <button class="tile" id="syncCreate"><b>Create private gist</b><span>Make the store on your account</span></button>
+      <button class="tile" id="syncNow"><b>Sync now</b><span>Pull what is newer, push what is not</span></button>
+    </div>
+    <p class="hint" id="syncNote"></p>
+    <p class="hint">Sync carries the theme preset and the dark and blocking site lists, and nothing else. The assistant key never leaves this profile.</p>
+    <p class="hint" dir="rtl" lang="ar">المزامنة بتنقل الـ preset وقوائم المواقع بتاعة الدارك والبلوك بس، ومفيش أي حاجة تانية. مفتاح المساعد مش بيتزامن أبداً.</p>
+    <p class="hint" style="border-top:1px solid var(--line);padding-top:10px">The token sits in this browser profile only, and the gist is a file on your GitHub account: anyone with the token or the gist link can read it, and GitHub keeps its history. Private means unlisted, not encrypted.</p>
+    <p class="hint" dir="rtl" lang="ar">التوكن بيتخزن في البروفايل ده بس، والجيست ملف على حسابك في جيتهاب: أي حد معاه التوكن أو لينك الجيست يقدر يقراه، وجيتهاب بيحتفظ بتاريخ التغييرات. كلمة خاص معناها إنه مش متعرض للعامة، مش إنه مشفر.</p>
+  </div>
 </div>
 <script src="presets.js"></script>
 <script src="options.js"></script>
