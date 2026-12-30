@@ -442,8 +442,19 @@ jobs:
         run: |
           node "$env:RUNNER_TEMP\smoke.mjs" verify 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
 
+      - name: Publish the report on the run page
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path "$env:SHOTS\report.txt") {
+            '```' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            Get-Content "$env:SHOTS\report.txt" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            '```' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }
+
       - name: Save the evidence
         if: always()
+        continue-on-error: true
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -460,6 +471,7 @@ jobs:
           git push -f origin ci/windows-smoke 2>&1 | Out-String
 
       - name: Report the verdict
+        if: always()
         shell: pwsh
         run: |
           $r = Get-Content "$env:SHOTS\report.txt" -Raw
