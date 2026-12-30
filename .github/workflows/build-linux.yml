@@ -1,0 +1,106 @@
+name: Linux package
+
+# Builds the Linux tarball from this repository on an ubuntu-latest runner,
+# smoke-tests it under Xvfb, and attaches it to a prerelease.
+#
+# Same contract as build-chromium.yml: the artifact is produced here, from the
+# repository, not assembled on a maintainer's machine. Everything the build needs
+# lives in chromium/linux/.
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    tags: ['linux-*']
+
+permissions:
+  contents: write
+
+env:
+  VERSION: 0.3.0
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install what a browser needs to run headless here
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            xvfb x11-utils imagemagick libnss3 libatk1.0-0 libatk-bridge2.0-0 \
+            libcups2 libdrm2 libgbm1 libxkbcommon0 libxcomposite1 libxdamage1 \
+            libxfixes3 libxrandr2 libpango-1.0-0 libcairo2 libasound2t64 ||
+          sudo apt-get install -y --no-install-recommends libasound2
+
+      - name: Build the tarball
+        run: VERSION="$VERSION" bash chromium/linux/build.sh
+
+      - name: Smoke-test the tarball under Xvfb
+        id: smoke
+        run: |
+          bash chromium/linux/smoke.sh \
+            "chromium/UmbraLinux/dist/Umbra-Linux-$VERSION-x64.tar.gz" \
+            "$RUNNER_TEMP/smoke"
+
+      - name: Put the report on the run page
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/smoke/report.txt" ]; then
+            { echo '```'; cat "$RUNNER_TEMP/smoke/report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Keep the screenshot and the browser log as evidence
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p ci/linux-smoke
+          for f in report.txt shot.png chrome.log install.log; do
+            cp -f "$RUNNER_TEMP/smoke/$f" ci/linux-smoke/ 2>/dev/null || true
+          done
+          git config user.name "UMBRA CI"
+          git config user.email "ci@users.noreply.github.com"
+          git add -f ci/linux-smoke
+          git commit -m "Linux smoke evidence from run $GITHUB_RUN_ID" || echo "nothing to commit"
+          git push -f origin HEAD:refs/heads/ci/linux-smoke
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: umbra-linux
+          path: |
+            chromium/UmbraLinux/dist/Umbra-Linux-*.tar.gz
+            chromium/UmbraLinux/dist/SHA256SUMS.txt
+          retention-days: 14
+
+      - name: Attach the tarball to the release
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: linux-v${{ env.VERSION }}
+          name: UMBRA ${{ env.VERSION }} for Linux
+          prerelease: true
+          body: |
+            UMBRA on Linux: official Chromium from Google's snapshot storage,
+            wrapped with UMBRA's start page, assistant, call buttons, blocker,
+            dark mode, frame theme and launcher.
+
+            Install (no root, nothing outside your home directory):
+
+                tar -xzf Umbra-Linux-${{ env.VERSION }}-x64.tar.gz
+                cd umbra-${{ env.VERSION }}
+                ./install.sh
+                umbra
+
+            Remove it with `umbra-uninstall` (keeps your profile) or
+            `umbra-uninstall --purge` (deletes it too).
+
+            Unsigned, like the Windows build, and Linux has no equivalent of
+            Authenticode. Verified by the smoke test in
+            .github/workflows/build-linux.yml, which installs this tarball on a
+            clean machine, launches it under Xvfb and checks that the first
+            window is the UMBRA start page.
+          files: |
+            chromium/UmbraLinux/dist/Umbra-Linux-*.tar.gz
+            chromium/UmbraLinux/dist/SHA256SUMS.txt
