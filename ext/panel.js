@@ -128,3 +128,31 @@ if (darkSite && darkAll) {
   });
   darkState();
 }
+
+// Blocking: same shape as the dark switch - one per-site control, state held by
+// the background worker.
+const blockSite = document.getElementById('blockSite');
+const blockHost = document.getElementById('blockHost');
+const blockRules = document.getElementById('blockRules');
+function blockState() {
+  chrome.runtime.sendMessage({ type: 'block' }, (r) => {
+    if (!r || !r.ok) {
+      blockHost.textContent = 'no site here';
+      return;
+    }
+    blockHost.textContent = r.host ? r.host : 'no site here';
+    blockSite.checked = r.host ? r.off.indexOf(r.host) === -1 : false;
+    blockSite.disabled = !r.host;
+  });
+  if (chrome.declarativeNetRequest && chrome.declarativeNetRequest.getEnabledRulesets) {
+    chrome.declarativeNetRequest.getEnabledRulesets((ids) => {
+      if (blockRules) blockRules.textContent = 'rulesets: ' + ((ids || []).join(', ') || 'none');
+    });
+  }
+}
+if (blockSite) {
+  blockSite.addEventListener('change', () => {
+    chrome.runtime.sendMessage({ type: 'block', action: 'toggle-site' }, () => blockState());
+  });
+  blockState();
+}
