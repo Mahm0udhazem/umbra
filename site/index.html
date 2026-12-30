@@ -1,235 +1,306 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>UMBRA — a browser with the tabs on the side and the ads gone</title>
-<meta name="description" content="UMBRA is an open-source browser: vertical tabs, two layers of blocking, local speech, an assistant that is off until you turn it on, and seven theme presets. MIT." />
+<title>UMBRA - a Chromium browser with the tabs on the side, a built-in blocker and a dark pass</title>
+<meta name="description" content="UMBRA is a Windows browser built on the official Chromium snapshot: vertical tabs, a built-in ad and tracker blocker with a per-site allow, forced dark with a per-site switch, call buttons, an umbra omnibox keyword, and an assistant that is off until you turn it on. MIT." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="style.css" />
+<script>document.documentElement.className += " js";</script>
 </head>
 <body>
 
 <header class="bar">
-  <a class="brand" href="#top"><img src="assets/logo.png" alt="" width="24" height="24" /><span>UMBRA</span></a>
+  <a class="brand" href="#top"><img src="assets/logo.png" alt="" width="26" height="26" /><span>UMBRA</span></a>
   <nav>
-    <a href="#download">Download</a>
-    <a href="#extensions">Extensions</a>
-    <a href="#presets">Presets</a>
-    <a href="#assistant">Assistant</a>
-    <a href="#signing">Signing</a>
-    <a href="#limits">Limits</a>
+    <a href="#download"><span class="en">Download</span><span class="ar">تحميل</span></a>
+    <a href="#inside"><span class="en">Inside</span><span class="ar">جواه</span></a>
+    <a href="#blocking"><span class="en">Blocking</span><span class="ar">الحجب</span></a>
+    <a href="#limits"><span class="en">Limits</span><span class="ar">الحدود</span></a>
+    <a href="#signing"><span class="en">Signing</span><span class="ar">التوقيع</span></a>
   </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-set-lang="ar" aria-pressed="false">ع</button>
+  </div>
 </header>
 
 <main id="top">
 
   <section class="hero">
-    <p class="eyebrow">Open source · MIT · two builds out now</p>
-    <h1>A browser with the tabs on the side and the ads gone.</h1>
+    <img class="hero-mark" src="assets/logo.png" alt="" width="96" height="96" />
+    <p class="eyebrow"><span class="en">Windows · MIT · version 0.3.0</span><span class="ar">ويندوز · MIT · إصدار 0.3.0</span></p>
+
+    <h1>
+      <span class="en">A browser with the tabs on the side and the ads gone.</span>
+      <span class="ar">متصفح التابات فيه على الجنب والإعلانات مقفولة.</span>
+    </h1>
+
     <p class="lede">
-      UMBRA is two things with one name. A Chromium package that installs like a normal program, takes extensions
-      from the Chrome Web Store, and wears our start page, presets and assistant. And an Electron build with a chrome
-      of its own, written from scratch: side tabs, a shield, local speech. No account, no sync server, no telemetry.
+      <span class="en">UMBRA wraps the official Chromium build in a start page, a blocker, a dark pass and an assistant, and installs like a normal Windows program. Extensions come from the Chrome Web Store, because underneath it is really Chromium.</span>
+      <span class="ar">UMBRA بيلفّ نسخة كروميوم الرسمية بصفحة بداية وحاجب إعلانات ووضع ليلي ومساعد، وبيتثبّت زي أي برنامج ويندوز عادي. الإضافات بتتثبّت من متجر كروم، لأن اللي جوه فعلاً كروميوم.</span>
     </p>
+
     <ul class="numbers">
-      <li><b>85,520</b> hostnames blocked before they load</li>
-      <li><b>42</b> hiding rules so the slot collapses</li>
-      <li><b>162.0.8247.0</b> Chromium inside the installer</li>
-      <li><b>7</b> presets, switched with one click</li>
+      <li><b>85,232</b><span class="en">hostnames in the shipped blocklist</span><span class="ar">اسم دومين في قائمة الحجب المرفقة</span></li>
+      <li><b>86</b><span class="en">rules, generated at build time</span><span class="ar">قاعدة، بتتولّد وقت البناء</span></li>
+      <li><b>7</b><span class="en">colour presets</span><span class="ar">ثيمات ألوان</span></li>
+      <li><b>Alt+Shift+U</b><span class="en">opens the assistant</span><span class="ar">بيفتح المساعد</span></li>
     </ul>
     <p class="fine">
-      Blocking numbers measured on the build in the screenshots below, on one CPU core. The Chromium version is the
-      official snapshot build from Google's storage, revision 1783515.
+      <span class="en">The numbers are read out of the installed build by the Windows test that ships with the repository, not typed in by hand.</span>
+      <span class="ar">الأرقام دي مقروءة من النسخة المثبّتة عن طريق اختبار الويندوز اللي في المستودع، مش مكتوبة بإيد.</span>
     </p>
   </section>
 
-  <section id="download" class="block">
-    <h2>Every version, straight from the release.</h2>
+  <section id="download" class="block reveal">
+    <h2><span class="en">Download 0.3.0</span><span class="ar">نزّل 0.3.0</span></h2>
     <p>
-      The buttons download the published file itself. Nothing is re-hosted here, so what you get is exactly what the
-      release carries, and the SHA-256 in the release notes is the file you are holding.
+      <span class="en">The button downloads the file the release carries. Nothing is re-hosted here.</span>
+      <span class="ar">الزرار بينزّل الملف اللي في الإصدار نفسه. مفيش حاجة متعاد رفعها هنا.</span>
     </p>
 
     <div class="dl">
-      <a class="btn primary" href="https://github.com/Mahm0udhazem/umbra/releases/download/v0.2.0/Umbra-Setup-0.1.0.exe">
-        <b>Chromium installer</b><span>313 MB · Windows 10 and 11, 64-bit</span>
+      <a class="btn primary" id="download-link" href="https://github.com/Mahm0udhazem/umbra/releases/download/v0.3.0/Umbra-Setup-0.3.0.exe" rel="nofollow">
+        <b><span class="en">UMBRA installer</span><span class="ar">مثبّت UMBRA</span></b>
+        <span class="en">313 MB · Windows 10 and 11, 64-bit · unsigned</span>
+        <span class="ar">313 MB · ويندوز 10 و11، 64 بت · غير موقّع</span>
       </a>
-      <a class="btn" href="https://github.com/Mahm0udhazem/umbra/releases/tag/v0.1.0">
-        <b>Electron build</b><span>194 MB zip · the version with UMBRA's own chrome</span>
+      <a class="btn" href="https://github.com/Mahm0udhazem/umbra/releases/tag/v0.3.0">
+        <b><span class="en">Release notes</span><span class="ar">ملاحظات الإصدار</span></b>
+        <span class="en">What is in it, what is not, and the SHA-256</span>
+        <span class="ar">اللي جواه، واللي مش جواه، والبصمة SHA-256</span>
       </a>
     </div>
+
     <p class="fine">
-      Both are unsigned. SmartScreen will warn on first run: <b>More info</b>, then <b>Run anyway</b>. Neither has been
-      run on a real Windows machine yet; they were built and inspected on Linux, and that is the honest state of it.
+      <span class="en">Windows for now. A Linux build is a separate job after the Windows package settles; there is no date for it, and nothing here should be read as one.</span>
+      <span class="ar">ويندوز دلوقتي. نسخة لينكس شغل لوحدها بعد ما نسخة ويندوز تستقر؛ مفيش تاريخ ليها، ومفيش حاجة هنا تتقري كوعد.</span>
+    </p>
+    <p class="fine">
+      <span class="en">It is unsigned, so SmartScreen warns on the first run: More info, then Run anyway. Free code signing is applied for; see the signing section.</span>
+      <span class="ar">الملف غير موقّع، فـ SmartScreen هيحذّر أول مرة: More info وبعدها Run anyway. طلب التوقيع المجاني مقدّم، والتفاصيل في قسم التوقيع.</span>
     </p>
 
-    <h3>The installer, in three steps</h3>
+    <h3><span class="en">Three steps</span><span class="ar">تلات خطوات</span></h3>
     <ol class="steps-list">
-      <li>Run the installer. It installs for your user only, so there is no admin prompt and no UAC.</li>
-      <li>It puts UMBRA in <code>%LOCALAPPDATA%\Programs\UMBRA</code>, creates a Desktop shortcut and a Start Menu entry, and registers an uninstaller in Apps and features.</li>
-      <li>It opens UMBRA at the end. Your profile lives in <code>%LOCALAPPDATA%\UMBRA\profile</code>, so reinstalling or updating never touches your tabs, bookmarks or settings.</li>
+      <li><span class="en">Run the installer. It installs for your user only, so there is no admin prompt.</span><span class="ar">شغّل المثبّت. بيتثبّت للمستخدم بتاعك بس، فمفيش طلب صلاحيات أدمن.</span></li>
+      <li><span class="en">It lands in <code>%LOCALAPPDATA%\Programs\UMBRA</code> with a Desktop shortcut and a Start Menu entry.</span><span class="ar">بيتحط في <code>%LOCALAPPDATA%\Programs\UMBRA</code> مع اختصار على الديسكتوب وواحد في قائمة ابدأ.</span></li>
+      <li><span class="en">Your profile lives in <code>%LOCALAPPDATA%\UMBRA\profile</code>, so reinstalling never touches your tabs or settings.</span><span class="ar">البروفايل بتاعك في <code>%LOCALAPPDATA%\UMBRA\profile</code>، فإعادة التثبيت مش بتلمس التابات ولا الإعدادات.</span></li>
     </ol>
-
-    <h3>What the installer does and does not do</h3>
-    <p>
-      It writes a splash that fades in while it unpacks, a progress bar that moves per file with the file names in the
-      detail pane, and a finished page that opens the browser. It cannot animate beyond that: a custom animated
-      progress screen would mean compiling a Win32 interface, and nothing here is compiled.
-    </p>
-    <p>
-      Updates are a script, not a service. <code>Update-Umbra.ps1</code> in the install folder asks Google's snapshot
-      storage for the newest Windows build, downloads it, checks it against the md5 Google publishes in the response
-      headers, and swaps the program files. Your profile is not touched.
-    </p>
   </section>
 
-  <section id="extensions" class="block">
-    <h2>Extensions, because it is really Chromium.</h2>
+  <section id="inside" class="block reveal">
+    <h2><span class="en">What is actually inside</span><span class="ar">اللي جواه فعلاً</span></h2>
     <p>
-      The Chromium package runs the real thing, so the Chrome Web Store works. This is a fresh profile in that build,
-      with uBlock Origin Lite installed from the store and running.
+      <span class="en">Each line below was checked on an installed build by the Windows test in this repository, with a screenshot kept as evidence.</span>
+      <span class="ar">كل سطر تحت اتأكد على نسخة مثبّتة عن طريق اختبار الويندوز اللي في المستودع، وفيه سكرين شوت محفوظ كدليل.</span>
     </p>
-    <figure class="shot wide">
-      <img src="assets/store-extensions.png" alt="chrome://extensions in UMBRA's Chromium build, with uBlock Origin Lite installed and its toggle on" loading="lazy" />
-      <figcaption>chrome://extensions in the Chromium build, after installing from chromewebstore.google.com. The store shows a "switch to Chrome" banner; it is a nag, and the install goes through anyway.</figcaption>
-    </figure>
-    <p class="fine">
-      The Electron build cannot do this. Electron has no extension system, which is why there are two builds and why
-      this page never pretends they are the same program.
-    </p>
-  </section>
 
-  <section id="presets" class="block">
-    <h2>Seven presets, one silhouette.</h2>
-    <p>
-      A preset sets the accent, the glow, the start-page art and the mark together. Ember is the house one, Ash and
-      Jade are the quiet ones, and four are for the games he plays. Same list in both builds, generated from one file,
-      so they cannot drift apart.
-    </p>
-    <div class="presets">
-      <div><span class="sw" style="background:linear-gradient(120deg,#b5793f,#3fae7a)"></span><b>Ember</b><i>brown and green</i></div>
-      <div><span class="sw" style="background:linear-gradient(120deg,#b9c3c9,#48c896)"></span><b>Ash</b><i>graphite and green</i></div>
-      <div><span class="sw" style="background:linear-gradient(120deg,#56c08c,#2f7d5c)"></span><b>Jade</b><i>deep green</i></div>
-      <div><span class="sw" style="background:linear-gradient(120deg,#7cb342,#8d6e63)"></span><b>Minecraft</b><i>grass, dirt and stone</i></div>
-      <div><span class="sw" style="background:linear-gradient(120deg,#ff4655,#53b4a4)"></span><b>Valorant</b><i>signal red on navy</i></div>
-      <div><span class="sw" style="background:linear-gradient(120deg,#ff8a1f,#2f7fe0)"></span><b>Rocket League</b><i>orange against blue</i></div>
-      <div><span class="sw" style="background:linear-gradient(120deg,#e0d3ae,#c9a227)"></span><b>Chess</b><i>ivory on walnut</i></div>
+    <div class="two">
+      <figure class="shot">
+        <div class="frame"><img src="https://raw.githubusercontent.com/Mahm0udhazem/umbra/ci/windows-smoke/docs/test-run/02-launcher-screen.png" alt="UMBRA first window on Windows: vertical tab rail on the left with the UMBRA tab, the start page in the middle, the U mark in the taskbar" loading="lazy" /></div>
+        <figcaption>
+          <span class="en">First window after install: vertical tabs on the left, the UMBRA start page, the U mark in the taskbar. No Chromium welcome page, no restore bubble.</span>
+          <span class="ar">أول نافذة بعد التثبيت: التابات على الشمال، صفحة بداية UMBRA، وعلامة U في شريط المهام. مفيش صفحة ترحيب كروميوم ولا رسالة استرجاع.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="frame"><img src="https://raw.githubusercontent.com/Mahm0udhazem/umbra/ci/windows-smoke/docs/test-run/06-dark-example.png" alt="A plain page with the forced dark pass applied" loading="lazy" /></div>
+        <figcaption>
+          <span class="en">The dark pass on a site that ships no dark theme of its own, with a per-site switch in the panel.</span>
+          <span class="ar">الوضع الليلي على موقع مفيهوش ثيم غامق، ومعاه مفتاح لكل موقع في اللوحة.</span>
+        </figcaption>
+      </figure>
     </div>
-    <figure class="shot wide">
-      <img src="assets/preset-minecraft.png" alt="The UMBRA window on the Minecraft preset: green accent, green mark, green glow" loading="lazy" />
-      <figcaption>Minecraft, on the real window: green accent, green mark, green glow, same silhouette.</figcaption>
-    </figure>
-    <figure class="shot wide">
-      <img src="assets/preset-chess.png" alt="The UMBRA window on the Chess preset: ivory accent and gold glow" loading="lazy" />
-      <figcaption>Chess: ivory accent, gold glow. Nothing borrowed from the games themselves except the colours.</figcaption>
-    </figure>
+
+    <div class="two">
+      <figure class="shot">
+        <div class="frame"><img src="https://raw.githubusercontent.com/Mahm0udhazem/umbra/ci/windows-smoke/docs/test-run/10-panel.png" alt="The UMBRA panel showing the dark switch and the blocking switch for the same site" loading="lazy" /></div>
+        <figcaption>
+          <span class="en">The panel: the dark switch and the blocking switch for the same site, one under the other, with the ruleset and the date of the list.</span>
+          <span class="ar">اللوحة: مفتاح الوضع الليلي ومفتاح الحجب لنفس الموقع، تحت بعض، ومعاهم اسم القائمة وتاريخها.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="frame"><img src="https://raw.githubusercontent.com/Mahm0udhazem/umbra/ci/windows-smoke/docs/test-run/12-voice-panel.png" alt="The UMBRA panel with the call buttons for Meet, WhatsApp, Teams and Discord" loading="lazy" /></div>
+        <figcaption>
+          <span class="en">The call buttons: Meet, WhatsApp, Teams and Discord, one click from the toolbar. The microphone button is there and says plainly why it cannot listen yet.</span>
+          <span class="ar">أزرار المكالمات: Meet وواتساب وTeams وديسكورد، ضغطة واحدة من شريط الأدوات. وزرار المايك موجود وبيقول بصراحة ليه مش بيسمع لسه.</span>
+        </figcaption>
+      </figure>
+    </div>
   </section>
 
-  <section id="assistant" class="block">
-    <h2>The assistant is off until you turn it on.</h2>
+  <section id="blocking" class="block reveal">
+    <h2><span class="en">Blocking that closes the hole</span><span class="ar">حجب بيقفل الفراغ</span></h2>
     <p>
-      Two switches, deliberately: the assistant has to be turned on, and then it needs your own key. While it is off,
-      no key is used and no request leaves the browser. When it is on, the page text goes to the endpoint you chose and
-      nowhere else.
+      <span class="en">A hostname list stops the request; the ruleset is generated at build time from a dated source, so it is never a frozen copy. A second layer hides the container so the text reflows instead of leaving an empty box. One click allows the site you are on.</span>
+      <span class="ar">قائمة الدومينات بتمنع الطلب، والقواعد بتتولّد وقت البناء من مصدر بتاريخ، فمش نسخة متجمّدة. وطبقة تانية بتخفي الصندوق فالنص بيمتد بدل ما يفضل مكان فاضي. وضغطة واحدة بتسمح للموقع اللي انت عليه.</span>
     </p>
-    <p>
-      First run does not import anything by itself. Chromium's importer is in Settings, then Import bookmarks and
-      settings, and it offers Chrome when a Chrome profile is on the machine. That is a one-time manual step, and the
-      page would rather say so than promise a wizard that is not there.
-    </p>
-    <figure class="shot wide">
-      <img src="assets/chromium-import.png" alt="Chromium's Import bookmarks and settings dialog" loading="lazy" />
-      <figcaption>The importer that ships with the Chromium build: Settings, Import bookmarks and settings.</figcaption>
-    </figure>
-  </section>
 
-  <section id="blocking" class="block">
-    <h2>Two layers, so the space closes.</h2>
-    <p>
-      A hostname list stops the request. That is the easy half, and on its own it leaves a hole in the page where the
-      ad used to be. The second layer injects 42 hiding rules so the container collapses and the text reflows. The
-      shield shows both numbers, and one click allowlists the site if you want it back.
-    </p>
-    <figure class="shot wide">
-      <img src="assets/shot-ads-before.png" alt="A news page with five empty advertisement boxes" loading="lazy" />
-      <figcaption>Before: five ad slots holding their space, the article squeezed beside them.</figcaption>
-    </figure>
-    <figure class="shot wide">
-      <img src="assets/shot-ads-after.png" alt="The same page with the advertisement boxes collapsed" loading="lazy" />
-      <figcaption>After: the same page with blocking on, the slots gone, the text at full width, the shield reading 0·6.</figcaption>
-    </figure>
+    <div class="two">
+      <figure class="shot">
+        <div class="frame"><img src="https://raw.githubusercontent.com/Mahm0udhazem/umbra/ci/windows-smoke/docs/test-run/07-block-blocked.png" alt="UMBRA showing the Chromium page saying the site is blocked by an extension" loading="lazy" /></div>
+        <figcaption>
+          <span class="en">A known tracker host, blocked: ERR_BLOCKED_BY_CLIENT, in the UMBRA window.</span>
+          <span class="ar">دومين تتبّع معروف، محجوب: ERR_BLOCKED_BY_CLIENT، جوه نافذة UMBRA.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="frame"><img src="https://raw.githubusercontent.com/Mahm0udhazem/umbra/ci/windows-smoke/docs/test-run/08-block-allowed.png" alt="The same host loading after the per-site allow was switched on" loading="lazy" /></div>
+        <figcaption>
+          <span class="en">The same host after flipping the per-site switch: it loads. Allowing a site does not allow the other domains it sends you to, and that is on purpose.</span>
+          <span class="ar">نفس الدومين بعد ما تشغّل مفتاح الموقع: بيفتح. السماح لموقع مش معناه السماح للدومينات التانية اللي بيوديك ليها، وده مقصود.</span>
+        </figcaption>
+      </figure>
+    </div>
+
     <p class="fine">
-      The box that survives on the right is a paid placement with no ad-network markup. It is left alone, on purpose,
-      and it is the honest edge of a hostname list.
+      <span class="en">Ruleset in this build: 86 rules covering 85,232 hostnames, generated 30 December 2026 from the StevenBlack hosts list. The panel shows that date, so a stale list is visible rather than invisible.</span>
+      <span class="ar">القواعد في النسخة دي: 86 قاعدة بتغطي 85,232 دومين، متولّدة 30 ديسمبر 2026 من قائمة StevenBlack. اللوحة بتعرض التاريخ ده، فالقائمة القديمة بتبان مش بتختفي.</span>
     </p>
   </section>
 
-  <section id="signing" class="block">
-    <h2>Code signing policy</h2>
+  <section id="presets" class="block reveal">
+    <h2><span class="en">Seven presets, one silhouette</span><span class="ar">سبع ثيمات وشكل واحد</span></h2>
     <p>
-      Free code signing provided by <a href="https://signpath.io/">SignPath.io</a>, certificate by
-      <a href="https://signpath.org/">SignPath Foundation</a>.
+      <span class="en">A preset sets the accent, the glow, the start-page art and the mark together. Press one to see the page change; the browser changes the same way.</span>
+      <span class="ar">الثيم بيحدد اللون والإضاءة وخلفية صفحة البداية والعلامة مع بعض. دوس على واحد تشوف الصفحة بتتغير، والمتصفح بيتغير بنفس الطريقة.</span>
+    </p>
+    <div class="presets" id="presets-list">
+      <button class="preset" type="button" data-accent="#b5793f" data-accent2="#3fae7a"><span class="sw" style="background:linear-gradient(120deg,#b5793f,#3fae7a)"></span><b>Ember</b><i><span class="en">brown and green</span><span class="ar">بني وأخضر</span></i></button>
+      <button class="preset" type="button" data-accent="#b9c3c9" data-accent2="#48c896"><span class="sw" style="background:linear-gradient(120deg,#b9c3c9,#48c896)"></span><b>Ash</b><i><span class="en">graphite and green</span><span class="ar">رمادي وأخضر</span></i></button>
+      <button class="preset" type="button" data-accent="#56c08c" data-accent2="#2f7d5c"><span class="sw" style="background:linear-gradient(120deg,#56c08c,#2f7d5c)"></span><b>Jade</b><i><span class="en">deep green</span><span class="ar">أخضر غامق</span></i></button>
+      <button class="preset" type="button" data-accent="#7cb342" data-accent2="#8d6e63"><span class="sw" style="background:linear-gradient(120deg,#7cb342,#8d6e63)"></span><b>Minecraft</b><i><span class="en">grass and stone</span><span class="ar">نجيلة وحجر</span></i></button>
+      <button class="preset" type="button" data-accent="#ff4655" data-accent2="#53b4a4"><span class="sw" style="background:linear-gradient(120deg,#ff4655,#53b4a4)"></span><b>Valorant</b><i><span class="en">signal red</span><span class="ar">أحمر قوي</span></i></button>
+      <button class="preset" type="button" data-accent="#ff8a1f" data-accent2="#2f7fe0"><span class="sw" style="background:linear-gradient(120deg,#ff8a1f,#2f7fe0)"></span><b>Rocket League</b><i><span class="en">orange on blue</span><span class="ar">برتقالي على أزرق</span></i></button>
+      <button class="preset" type="button" data-accent="#e0d3ae" data-accent2="#c9a227"><span class="sw" style="background:linear-gradient(120deg,#e0d3ae,#c9a227)"></span><b>Chess</b><i><span class="en">ivory on walnut</span><span class="ar">عاجي على بني</span></i></button>
+    </div>
+  </section>
+
+  <section id="assistant" class="block reveal">
+    <h2><span class="en">The assistant is off until you turn it on</span><span class="ar">المساعد مقفول لحد ما تشغّله</span></h2>
+    <p>
+      <span class="en">Two switches on purpose: turn the assistant on, then add your own key. While it is off no key is used and nothing leaves the browser. It opens with Alt+Shift+U, and the start page prints whichever key is actually bound.</span>
+      <span class="ar">مفتاحين عن قصد: تشغّل المساعد، وبعدين تحط مفتاحك. وطول ما هو مقفول مفيش مفتاح مستخدم ومفيش حاجة بتطلع من المتصفح. بيفتح بـ Alt+Shift+U، وصفحة البداية بتكتب المفتاح المربوط فعلاً.</span>
+    </p>
+    <p>
+      <span class="en">Typing in the address bar, the keyword is <code>umbra</code>: <code>umbra wa text</code> opens WhatsApp with the text ready, <code>umbra meet</code>, <code>umbra teams</code>, <code>umbra dc</code> open the call pages, anything else searches.</span>
+      <span class="ar">في شريط العنوان الكلمة المفتاحية <code>umbra</code>: <code>umbra wa نص</code> بيفتح واتساب والنص جاهز، و<code>umbra meet</code> و<code>umbra teams</code> و<code>umbra dc</code> بيفتحوا صفحات المكالمات، وأي حاجة تانية بتبقى بحث.</span>
+    </p>
+  </section>
+
+  <section id="limits" class="block limits reveal">
+    <h2><span class="en">What it will not do</span><span class="ar">اللي مش هيعمله</span></h2>
+    <p>
+      <span class="en">These are the edges of this build, not a disclaimer paragraph. If something here reads as a promise it should not make, that is a bug and worth an issue.</span>
+      <span class="ar">دي حدود النسخة دي، مش فقرة تحفّظات. لو حاجة هنا بتبان وعد ومش قادرة توفيه، يبقى ده عيب ويستاهل Issue.</span>
     </p>
     <ul>
-      <li><b>Authors and committers:</b> <a href="https://github.com/Mahm0udhazem">Mahmoud Hazem (@Mahm0udhazem)</a>, the repository owner, trusted to modify the source without additional review.</li>
-      <li><b>Reviewers:</b> <a href="https://github.com/Mahm0udhazem">Mahmoud Hazem</a>, who reviews every pull request from anyone else before it merges.</li>
-      <li><b>Approvers:</b> <a href="https://github.com/Mahm0udhazem">Mahmoud Hazem</a>, who approves every signing request for a release by hand.</li>
+      <li><span class="en"><b>No sync yet.</b> It is built into the extension, but it needs a GitHub gist token you make yourself before it does anything. Until then everything stays in the profile folder.</span><span class="ar"><b>مفيش مزامنة لسه.</b> موجودة في الإضافة، بس محتاجة توكن GitHub gist انت بتعمله بنفسك قبل ما تشتغل. لحد ساعتها كل حاجة في فولدر البروفايل.</span></li>
+      <li><span class="en"><b>Voice does not transcribe yet.</b> The microphone button exists and the browser has a recogniser, but this Chromium ships without a speech service behind it. Pressing it says so instead of pretending. An on-device model is the next piece of work.</span><span class="ar"><b>الصوت مش بينسخ كلام لسه.</b> زرار المايك موجود والمتصفح فيه مُتعرّف، بس كروميوم ده مش معاه خدمة تحويل كلام. بتدوس بيقولك الحقيقة بدل ما يوهمك. الموديل اللي بيشتغل على الجهاز هو الشغل اللي جاي.</span></li>
+      <li><span class="en"><b>No glow animation on the frame.</b> The frame takes the preset colours, but it does not glow or move. Glow and motion live on the start page and on this site.</span><span class="ar"><b>مفيش إضاءة متحركة على الإطار.</b> الإطار بياخد ألوان الثيم، بس مش بيلمع ولا بيتحرك. الإضاءة والحركة في صفحة البداية وفي الموقع ده.</span></li>
+      <li><span class="en"><b>One Chromium mark stays.</b> The "Press tab then enter to ask AI Mode" hint in the address bar is drawn by the binary. Every feature flag was measured and a resource patch found nothing; removing it needs a compiled Chromium.</span><span class="ar"><b>علامة كروميوم واحدة باقية.</b> جملة "Press tab then enter to ask AI Mode" في شريط العنوان جاية من الملف التنفيذي نفسه. كل الفلاجز اتجربت وباتش للموارد ملقاش حاجة؛ إزالتها محتاجة بناء كروميوم مترجّم.</span></li>
+      <li><span class="en"><b>Bookmarks are imported by hand.</b> Chromium does not import on first run. Settings, Import bookmarks and settings does it once.</span><span class="ar"><b>الإشارات بتتستورد بإيدك.</b> كروميوم مش بيستورد أول مرة. Settings ثم Import bookmarks and settings بتعملها مرة واحدة.</span></li>
+      <li><span class="en"><b>Unsigned, no auto-update.</b> SmartScreen warns once, and updating is a script in the install folder, not a service that runs itself.</span><span class="ar"><b>غير موقّع، ومفيش تحديث تلقائي.</b> SmartScreen بيحذّر مرة، والتحديث سكريبت في فولدر التثبيت مش خدمة بتشتغل لوحدها.</span></li>
+      <li><span class="en"><b>No Android build,</b> and it would not carry extensions: Android Chromium has no extension system.</span><span class="ar"><b>مفيش نسخة أندرويد،</b> ولو موجودة مش هتشيل إضافات: كروميوم على أندرويد مفيهوش نظام إضافات.</span></li>
     </ul>
-    <p class="fine">
-      All team members use multi-factor authentication for GitHub and for SignPath. Privacy: this program will not
-      transfer any information to other networked systems unless specifically requested by the user or the person
-      installing or operating it. The browser sends nothing to us: no telemetry, no account. The assistant is off until
-      you switch it on and add your own key, and the updater only asks Google's Chromium storage for a new build when
-      you run it.
-    </p>
   </section>
 
-  <section id="limits" class="block limits">
-    <h2>What it will not do.</h2>
+  <section id="signing" class="block reveal">
+    <h2><span class="en">Code signing policy</span><span class="ar">سياسة توقيع الكود</span></h2>
     <p>
-      These are the edges of the build, not a disclaimer paragraph. If something here reads as a promise it should
-      not, that is a bug and worth an issue.
+      <span class="en">Free code signing provided by <a href="https://signpath.io/">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>. This build is not signed yet: the application has not been submitted, so SmartScreen will warn on the first run.</span>
+      <span class="ar">توقيع الكود مجاناً مقدّم من <a href="https://signpath.io/">SignPath.io</a>، والشهادة من <a href="https://signpath.org/">SignPath Foundation</a>. النسخة دي لسه مش موقّعة: الطلب ما اتقدّمش، فـ SmartScreen هيحذّر أول تشغيل.</span>
     </p>
     <ul>
-      <li><b>Nothing here has run on Windows.</b> The installer and both builds were assembled and inspected on Linux. The first real Windows run is the one that counts.</li>
-      <li><b>Unsigned, no auto-update.</b> SmartScreen warns once, and updating is a script you run, not a service that runs itself.</li>
-      <li><b>Chromium still says Chromium</b> in the window title, the About page and <code>chrome://version</code>. Those strings are inside the binary, and nothing here is compiled.</li>
-      <li><b>No sync.</b> Bookmarks, history and settings live in the profile folder on that machine.</li>
-      <li><b>No EasyList.</b> Blocking is a hostname list plus 42 curated selectors. An ad served from the page's own host, or injected inside a shadow root, survives.</li>
-      <li><b>English speech only</b> in the Electron build, and the tiny model mishears short words. The transcript stays on screen so you can see what it heard.</li>
-      <li><b>No Android build,</b> and it would not help: official Chromium Android builds exist, but Android Chromium has no extension system at all.</li>
+      <li><span class="en"><b>Authors and committers:</b> <a href="https://github.com/Mahm0udhazem">Mahmoud Hazem</a>, the repository owner.</span><span class="ar"><b>المؤلفين والمساهمين:</b> <a href="https://github.com/Mahm0udhazem">محمود حازم</a>، صاحب المستودع.</span></li>
+      <li><span class="en"><b>Reviewers and approvers:</b> Mahmoud Hazem reviews every outside pull request and approves every signing request by hand.</span><span class="ar"><b>المراجعين والموافقين:</b> محمود حازم بيراجع أي Pull Request من بره، وبيوافق على كل طلب توقيع بإيده.</span></li>
     </ul>
-    <figure class="shot">
-      <img src="assets/chromium-version.png" alt="chrome://version showing Chromium 162.0.8247.0" loading="lazy" />
-      <figcaption>chrome://version in the package: Chromium 162.0.8247.0, exactly as Google publishes it.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="assets/chromium-about.png" alt="The About page in the Chromium package, showing Chromium" loading="lazy" />
-      <figcaption>The About page. Same story: the name comes from the binary.</figcaption>
-    </figure>
+    <p class="fine">
+      <span class="en">All team members use multi-factor authentication on GitHub and on SignPath. Privacy: this program transfers nothing to other systems unless the person installing or operating it asks it to. No telemetry, no account. The assistant is off until you switch it on and add your key.</span>
+      <span class="ar">كل أعضاء الفريق بيستخدموا التحقق بخطوتين على GitHub وعلى SignPath. الخصوصية: البرنامج مش بينقل أي حاجة لأي نظام تاني إلا لو اللي مثبّته أو مشغّله طلب كده. مفيش تتبّع ومفيش حساب. والمساعد مقفول لحد ما تشغّله وتحط مفتاحك.</span>
+    </p>
   </section>
 
-  <section class="block">
-    <h2>It is MIT. Take it apart.</h2>
+  <section class="block reveal">
+    <h2><span class="en">It is MIT. Take it apart.</span><span class="ar">المشروع MIT. فكّكه.</span></h2>
     <p>
-      The source, the issues and the build logs live on GitHub. The presets are one JSON file. The extension is plain
-      MV3 with no build step. The installer script is NSIS you can read.
-    </p>
-    <p class="fine">
-      Bug reports and small issues are welcome, and the ones labelled good first issue are sized to finish without
-      waiting for a reply.
+      <span class="en">The source, the issues and the build logs are on GitHub. The presets are one JSON file. The extension is plain MV3 with no build step. The installer is NSIS you can read.</span>
+      <span class="ar">الكود والـ Issues ولوغات البناء على GitHub. الثيمات ملف JSON واحد. الإضافة MV3 عادي من غير خطوة بناء. والمثبّت NSIS تقدر تقراه.</span>
     </p>
   </section>
 
 </main>
 
 <footer class="foot">
-  <span>UMBRA · MIT · built by Mahmoud Hazem</span>
-  <span><a href="https://github.com/Mahm0udhazem/umbra">Source</a> · <a href="https://github.com/Mahm0udhazem/umbra/issues">Issues</a> · <a href="https://github.com/Mahm0udhazem/umbra/releases">Releases</a> · <a href="#signing">Code signing policy</a></span>
+  <span>UMBRA · MIT · <span class="en">built by Mahmoud Hazem</span><span class="ar">من محمود حازم</span></span>
+  <span><a href="https://github.com/Mahm0udhazem/umbra">Source</a> · <a href="https://github.com/Mahm0udhazem/umbra/issues">Issues</a> · <a href="https://github.com/Mahm0udhazem/umbra/releases">Releases</a></span>
 </footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // Language: one switch, remembered for the visit.
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('[data-set-lang]');
+  function setLang(lang) {
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', lang);
+    root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-set-lang') === lang));
+    }
+    try { localStorage.setItem('umbra-lang', lang); } catch (e) {}
+  }
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function () { setLang(this.getAttribute('data-set-lang')); });
+  }
+  try {
+    var saved = localStorage.getItem('umbra-lang');
+    if (saved === 'ar' || saved === 'en') setLang(saved);
+  } catch (e) {}
+
+  // Presets change the page accent, easing rather than snapping.
+  var presets = document.querySelectorAll('.preset');
+  function setAccent(accent, accent2, el) {
+    root.style.setProperty('--accent', accent);
+    root.style.setProperty('--accent-2', accent2);
+    root.style.setProperty('--ring', accent2 + '38');
+    for (var i = 0; i < presets.length; i++) presets[i].setAttribute('aria-pressed', String(presets[i] === el));
+  }
+  for (var p = 0; p < presets.length; p++) {
+    presets[p].setAttribute('aria-pressed', String(p === 0));
+    presets[p].addEventListener('click', function () {
+      setAccent(this.getAttribute('data-accent'), this.getAttribute('data-accent2'), this);
+    });
+  }
+
+  // Sections and screenshots come in as they are reached, once.
+  var targets = document.querySelectorAll('.reveal, .frame');
+  if (!('IntersectionObserver' in window)) {
+    for (var t = 0; t < targets.length; t++) targets[t].classList.add('in');
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    for (var k = 0; k < entries.length; k++) {
+      if (entries[k].isIntersecting) {
+        entries[k].target.classList.add('in');
+        io.unobserve(entries[k].target);
+      }
+    }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  for (var u = 0; u < targets.length; u++) io.observe(targets[u]);
+})();
+</script>
 
 </body>
 </html>
