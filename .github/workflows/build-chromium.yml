@@ -71,7 +71,7 @@ jobs:
           # shows that page instead of us covering it afterwards.
           New-Item -ItemType Directory -Force 'chromium/Umbra/profile-seed/Default' | Out-Null
           Set-Content -Path 'chromium/Umbra/profile-seed/Local State' -Value '{"first_run_finished":true}' -Encoding utf8 -NoNewline
-          Set-Content -Path 'chromium/Umbra/profile-seed/Default/Preferences' -Value '{"browser":{"has_seen_welcome_page":true},"profile":{"exit_type":"Normal","exited_cleanly":true}}' -Encoding utf8 -NoNewline
+          Set-Content -Path 'chromium/Umbra/profile-seed/Default/Preferences' -Value '{"browser":{"has_seen_welcome_page":true},"profile":{"exit_type":"Normal","exited_cleanly":true},"vertical_tabs":{"enabled":true}}' -Encoding utf8 -NoNewline
           Copy-Item chromium/Update-Umbra.ps1 chromium/Umbra/Update-Umbra.ps1 -Force
           $ver = (Get-Item chromium/Umbra/chrome.exe).VersionInfo.ProductVersion
           "rev=$env:CHROMIUM_REV`nchromium=$ver`nbuilt=$env:GITHUB_SHA" | Set-Content chromium/Umbra/version.txt -Encoding UTF8
