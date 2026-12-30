@@ -401,6 +401,13 @@ jobs:
           }
           Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 3
+          # Kill and come back through the shipped launcher: this is what shows the
+          # "Restore pages? Chromium didn't shut down correctly" bubble when it is
+          # not suppressed.
+          Start-Process -FilePath (Join-Path $dir 'UMBRA.exe')
+          Start-Sleep -Seconds 22
+          & "$env:RUNNER_TEMP\win.ps1" -Action shot -Out "$env:SHOTS\flags-j-relaunch-after-kill.png" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          "FLAGS j-relaunch-after-kill tried: shipped launcher after a hard kill" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
 
       - name: Launch again with a debugging port and inspect the first tab
         shell: pwsh
