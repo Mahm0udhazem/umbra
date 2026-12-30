@@ -102,7 +102,10 @@ const CALLS = {
 // a per-site off switch. The filter inverts and re-rotates the hue so photos and
 // video come back looking normal.
 const DARK_CSS = [
-  'html { filter: invert(1) hue-rotate(180deg) !important; background: #0b0e0c !important; }',
+  // The html background has to be painted white here, because the filter inverts
+  // whatever it paints: a dark colour would come back out light, and the text
+  // would invert to near-white on a pale page.
+  'html { filter: invert(1) hue-rotate(180deg) !important; background: #ffffff !important; min-height: 100% !important; }',
   'img, video, picture, canvas, iframe, svg, [style*="background-image"] {',
   '  filter: invert(1) hue-rotate(180deg) !important;',
   '}',
