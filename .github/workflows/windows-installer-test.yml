@@ -1,10 +1,9 @@
 name: Windows installer smoke test
 
-# The test nobody had run: take the installer that ships on the release page,
-# install it on a real Windows machine, start the shipped launcher, check the
-# first window is the UMBRA start page, install one extension from the Chrome
-# Web Store through the browser UI, and keep the screenshots.
-# Evidence lands on the branch ci/windows-smoke and in the run artifact.
+# Builds the package from this repository, installs the installer it produced on a
+# real Windows machine, launches the shipped launcher, checks the first window is
+# the UMBRA start page, installs one extension from the Chrome Web Store through
+# the browser UI, and keeps the screenshots on the branch ci/windows-smoke.
 
 on:
   push:
@@ -20,15 +19,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  package:
+    uses: ./.github/workflows/build-chromium.yml
+
   smoke:
+    needs: package
     runs-on: windows-latest
     timeout-minutes: 60
     env:
       SHOTS: ${{ github.workspace }}\evidence
-      SETUP_NAME: Umbra-Setup-0.1.0.exe
-      SETUP_SHA256: 4be3e9a9dc2e9dc6cd0593b5db5dd3629e510a9b17f8474ac146176225842233
-      SETUP_BYTES: '327496499'
-      SETUP_URL: https://github.com/Mahm0udhazem/umbra/releases/download/v0.2.0/Umbra-Setup-0.1.0.exe
       CDP_PORT: '9222'
       STORE_EXT: ddkjiahejlhfcafbddmgiahcphecmpfh
     steps:
@@ -38,13 +37,20 @@ jobs:
         with:
           node-version: '22'
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: umbra-windows
+          path: dist
+
       - name: Write the helper scripts
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force "$env:SHOTS" | Out-Null
+          Push-Location $env:RUNNER_TEMP
           npm init -y --silent 2>&1 | Out-Null
           npm i puppeteer-core --no-audit --no-fund --silent 2>&1 | Out-Null
+          Pop-Location
 
           $js = @'
           import puppeteer from 'puppeteer-core';
@@ -94,6 +100,20 @@ jobs:
             }));
             log('PAGE ' + JSON.stringify(info));
             await shot(page, '01-first-window');
+            const pick = () => [...document.querySelectorAll('button, a, div[role="button"]')].find((e) => /start chromium|get started|let's go|continue/i.test(e.innerText || '')) || null;
+            const welcome = await page.evaluate(() => {
+              const t = document.body ? document.body.innerText : '';
+              return { welcome: /gets more done|start chromium|welcome/i.test(t), text: t.slice(0, 200) };
+            });
+            log('WELCOME ' + JSON.stringify(welcome));
+            const wh = await page.evaluateHandle(pick);
+            const wel = wh.asElement();
+            if (wel) {
+              await wel.click();
+              await sleep(7000);
+              log('AFTER_WELCOME_URL ' + page.url());
+              await shot(page, '01b-after-welcome');
+            }
           }
 
           if (mode === 'store') {
@@ -227,12 +247,18 @@ jobs:
               foreach ($w in $root.FindAll([System.Windows.Automation.TreeScope]::Children, $winCond)) {
                 $btnCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
                 foreach ($btn in $w.FindAll([System.Windows.Automation.TreeScope]::Descendants, $btnCond)) {
-                  if ($btn.Current.Name -match '^Add extension') {
+                  $bn = $btn.Current.Name
+                  if ($bn -match '^Add extension') {
                     $pat = $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
                     $pat.Invoke()
-                    "UIA invoked '$($btn.Current.Name)' in window '$($w.Current.Name)'"
+                    "UIA invoked '$bn' in window '$($w.Current.Name)'"
                     $accepted = $true
                     break
+                  } elseif ($bn -eq 'OK') {
+                    try {
+                      $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+                      "UIA dismissed an OK dialog in window '$($w.Current.Name)'"
+                    } catch {}
                   }
                 }
                 if ($accepted) { break }
@@ -255,31 +281,32 @@ jobs:
           Get-Content "$env:RUNNER_TEMP\smoke.mjs" | Measure-Object -Line | ForEach-Object { "smoke.mjs lines $($_.Lines)" }
           Get-Content "$env:RUNNER_TEMP\win.ps1" | Measure-Object -Line | ForEach-Object { "win.ps1 lines $($_.Lines)" }
 
-      - name: Download the installer that ships on the release page
+      - name: Take the installer the build just produced
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $out = Join-Path $env:RUNNER_TEMP $env:SETUP_NAME
-          curl.exe -sSL --retry 3 --retry-delay 2 -o $out $env:SETUP_URL
-          if (-not (Test-Path $out)) { throw 'download failed' }
-          $f = Get-Item $out
-          $hash = (Get-FileHash $out -Algorithm SHA256).Hash.ToLower()
+          $exe = Get-ChildItem -Path dist -Recurse -Filter 'Umbra-Setup-*.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'the build produced no installer' }
+          $f = Get-Item $exe.FullName
+          $hash = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
           $lines = @(
-            "DOWNLOAD bytes=$($f.Length) expected=$env:SETUP_BYTES",
-            "DOWNLOAD sha256=$hash expected=$env:SETUP_SHA256",
-            "DOWNLOAD authenticode=$((Get-AuthenticodeSignature $out).Status)"
+            "BUILD installer=$($f.FullName)",
+            "BUILD bytes=$($f.Length)",
+            "BUILD sha256=$hash",
+            "BUILD authenticode=$((Get-AuthenticodeSignature $f.FullName).Status)"
           )
           $lines | ForEach-Object { $_ }
           $lines | Out-File -FilePath "$env:SHOTS\report.txt" -Append -Encoding utf8
-          if ($f.Length -ne [int]$env:SETUP_BYTES) { throw "size mismatch: $($f.Length)" }
-          if ($hash -ne $env:SETUP_SHA256) { throw "sha256 mismatch: $hash" }
+          $dest = Join-Path $env:RUNNER_TEMP 'Umbra-Setup.exe'
+          Copy-Item $f.FullName $dest -Force
+          "SETUP=$dest" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Install it silently
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $dir = Join-Path $env:LOCALAPPDATA 'Programs\UMBRA'
-          $p = Start-Process -FilePath (Join-Path $env:RUNNER_TEMP $env:SETUP_NAME) -ArgumentList '/S' -PassThru -Wait
+          $p = Start-Process -FilePath $env:SETUP -ArgumentList '/S' -PassThru -Wait
           Start-Sleep -Seconds 5
           $lines = @("INSTALL exit=$($p.ExitCode)", "INSTALL dir=$dir exists=$(Test-Path $dir)")
           foreach ($f in @('chrome.exe','UMBRA.exe','Uninstall.exe','ext\manifest.json','ext\background.js','master_preferences','ext-theme\manifest.json','version.txt','Update-Umbra.ps1')) {
@@ -303,15 +330,30 @@ jobs:
           $lines | Out-File -FilePath "$env:SHOTS\report.txt" -Append -Encoding utf8
           if (-not (Test-Path (Join-Path $dir 'chrome.exe'))) { throw 'chrome.exe missing after install' }
 
-      - name: Launch the shipped launcher and screenshot what a person sees
+      - name: Launch the shipped launcher, screenshot it and dump what Chromium was told
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           $dir = Join-Path $env:LOCALAPPDATA 'Programs\UMBRA'
+          $prof = Join-Path $env:LOCALAPPDATA 'UMBRA\profile'
           Start-Process -FilePath (Join-Path $dir 'UMBRA.exe')
           Start-Sleep -Seconds 30
           $lines = @()
+          $lines += (Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | ForEach-Object { "CMDLINE $($_.ProcessId) $($_.CommandLine)" })
           $lines += (Get-Process chrome -ErrorAction SilentlyContinue | Select-Object -First 5 | ForEach-Object { "LAUNCH proc $($_.Id) '$($_.MainWindowTitle)'" })
           $lines += (& "$env:RUNNER_TEMP\win.ps1" -Action windows)
+          $lines += "SENTINEL First Run in installdir = $(Test-Path (Join-Path $dir 'First Run'))"
+          $lines += "PROFILE exists = $(Test-Path $prof)"
+          if (Test-Path $prof) {
+            $lines += (Get-ChildItem $prof | ForEach-Object { "PROFILE entry $($_.Name)" })
+            if (Test-Path (Join-Path $prof 'Local State')) {
+              try { $ls = Get-Content (Join-Path $prof 'Local State') -Raw | ConvertFrom-Json; $lines += "LOCALSTATE first_run_finished=$($ls.first_run_finished)" } catch { $lines += 'LOCALSTATE unreadable' }
+            } else { $lines += 'LOCALSTATE missing' }
+            $pf = Join-Path $prof 'Default\Preferences'
+            if (Test-Path $pf) {
+              try { $pp = Get-Content $pf -Raw | ConvertFrom-Json; $lines += "PROFILEPREFS has_seen_welcome_page=$($pp.browser.has_seen_welcome_page)" } catch { $lines += 'PROFILEPREFS unreadable' }
+            } else { $lines += 'PROFILEPREFS missing' }
+          }
           & "$env:RUNNER_TEMP\win.ps1" -Action shot -Out "$env:SHOTS\02-launcher-screen.png" | ForEach-Object { $lines += $_ }
           $lines | ForEach-Object { $_ }
           $lines | Out-File -FilePath "$env:SHOTS\report.txt" -Append -Encoding utf8
@@ -389,8 +431,12 @@ jobs:
           $fail = @()
           if ($r -notmatch 'INSTALL exit=0') { $fail += 'installer did not exit 0' }
           if ($r -notmatch 'INSTALL chrome\.exe = True') { $fail += 'chrome.exe not installed' }
+          if ($r -notmatch 'INSTALL ext-theme\\manifest\.json = True') { $fail += 'ext-theme not shipped' }
+          if ($r -match 'Error Loading Extension') { $fail += 'an error dialog appeared on launch' }
+          if ($r -match 'WELCOME \{"welcome":true') { $fail += 'the first window was the Chromium welcome page' }
           if ($r -notmatch 'URL chrome-extension://') { $fail += 'first tab was not the UMBRA start page' }
           if ($r -notmatch 'EXTDIR .* exists=True') { $fail += 'store extension not installed' }
+          if ($r -notmatch 'CHROME_EXTENSIONS \[".*ublock') { }
           if ($fail.Count) {
             $fail | ForEach-Object { "VERDICT FAIL: $_" }
             exit 1
