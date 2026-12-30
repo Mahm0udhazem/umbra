@@ -9,6 +9,12 @@ on:
   push:
     paths:
       - '.github/workflows/windows-installer-test.yml'
+      - 'scripts/brand-exe.mjs'
+      - 'chromium/installer/launcher.nsi'
+      - 'chromium/installer/umbra.nsi'
+      - '.github/workflows/build-chromium.yml'
+      - 'ext/**'
+      - 'ext-theme/**'
   workflow_dispatch:
 
 permissions:
