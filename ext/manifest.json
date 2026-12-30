@@ -49,5 +49,8 @@
     "path": "rules/block.json"
    }
   ]
+ },
+ "omnibox": {
+  "keyword": "umbra"
  }
 }
