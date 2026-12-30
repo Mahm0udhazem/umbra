@@ -376,6 +376,24 @@ jobs:
                 setTimeout(() => fin({ started: true, error: 'timeout' }), 12000);
               }));
               log('VOICE attempt ' + JSON.stringify(attempt));
+              // Press the panel's own button, so what gets photographed is what he
+              // would see: the line under it saying why the microphone did not work.
+              try {
+                await pv.evaluate(() => {
+                  const m = document.getElementById('mic');
+                  if (m) m.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+                });
+                await sleep(5000);
+                await pv.evaluate(() => {
+                  const m = document.getElementById('mic');
+                  if (m) m.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+                });
+                await sleep(1000);
+                const note = await pv.evaluate(() => (document.getElementById('micNote') || {}).textContent || '');
+                log('VOICE panel-note=' + JSON.stringify(note));
+              } catch (e) {
+                log('VOICE panel-note-error ' + e.message);
+              }
               await shot(pv, '12-voice-panel');
             }
           }
