@@ -82,13 +82,30 @@ function syncStatus() {
 }
 
 if (syncToken && syncGist) {
-  syncToken.addEventListener('change', async () => {
+  syncToken.addEventListener('change', () => {
     const v = syncToken.value.trim();
     if (!v) return;
-    await chrome.storage.local.set({ syncToken: v });
-    syncToken.value = '';
-    syncNote.textContent = 'Token saved.';
-    syncStatus();
+    syncNote.textContent = 'Checking the token\u2026';
+    chrome.runtime.sendMessage({ type: 'sync', action: 'token', token: v }, (r) => {
+      if (!r) {
+        syncNote.textContent = 'No answer from the browser.';
+        return;
+      }
+      if (r.ok) {
+        syncToken.value = '';
+        syncNote.textContent = r.login ? 'Token saved for ' + r.login + '.' : 'Token saved.';
+        syncStatus();
+        return;
+      }
+      syncNote.textContent =
+        r.error === 'bad'
+          ? 'GitHub rejected that token. Check it was copied whole and is not expired or revoked.'
+          : r.error === 'scope'
+            ? 'The token works but has no gist scope. Make a classic token with the gist box ticked.'
+            : r.error === 'net'
+              ? 'Could not reach GitHub from the browser. Check the connection and try again.'
+              : 'GitHub answered ' + r.error + '. Nothing was saved.';
+    });
   });
   syncGist.addEventListener('change', async () => {
     await chrome.storage.local.set({ syncGistId: syncGist.value.trim() });
