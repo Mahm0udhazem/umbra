@@ -65,3 +65,54 @@ model.addEventListener('change', async () => {
   await chrome.storage.local.set({ model: model.value.trim() });
   note('Model saved.');
 });
+
+// Sync: a private gist the user owns. The token stays in this profile.
+const syncToken = document.getElementById('syncToken');
+const syncGist = document.getElementById('syncGist');
+const syncNote = document.getElementById('syncNote');
+
+function syncStatus() {
+  chrome.runtime.sendMessage({ type: 'sync', action: 'status' }, (r) => {
+    if (!r || !r.ok) return;
+    if (r.gistId) syncGist.value = r.gistId;
+    const head = r.hasToken ? 'Token saved. ' : 'No token yet. ';
+    const when = r.lastAt ? 'Last sync ' + new Date(r.lastAt).toLocaleString() : 'Not synced yet.';
+    syncNote.textContent = head + when;
+  });
+}
+
+if (syncToken && syncGist) {
+  syncToken.addEventListener('change', async () => {
+    const v = syncToken.value.trim();
+    if (!v) return;
+    await chrome.storage.local.set({ syncToken: v });
+    syncToken.value = '';
+    syncNote.textContent = 'Token saved.';
+    syncStatus();
+  });
+  syncGist.addEventListener('change', async () => {
+    await chrome.storage.local.set({ syncGistId: syncGist.value.trim() });
+    syncStatus();
+  });
+  document.getElementById('syncCreate').addEventListener('click', () => {
+    syncNote.textContent = 'Making the gist\u2026';
+    chrome.runtime.sendMessage({ type: 'sync', action: 'create' }, (r) => {
+      syncNote.textContent = r && r.ok ? 'Gist made: ' + r.gistId : 'Could not make the gist: ' + ((r && r.error) || 'no answer');
+      syncStatus();
+    });
+  });
+  document.getElementById('syncNow').addEventListener('click', () => {
+    syncNote.textContent = 'Syncing\u2026';
+    chrome.runtime.sendMessage({ type: 'sync', action: 'now' }, (r) => {
+      if (!r) {
+        syncNote.textContent = 'No answer from the browser.';
+        return;
+      }
+      syncNote.textContent = r.ok
+        ? 'Synced. ' + (r.pulled ? r.pulled + ' item(s) came down. ' : 'Nothing newer came down. ')
+        : 'Sync failed: ' + (r.error === 'notoken' ? 'add a token first' : r.error === 'nogist' ? 'make or paste a gist id first' : r.error);
+      syncStatus();
+    });
+  });
+  syncStatus();
+}
