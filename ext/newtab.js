@@ -46,3 +46,15 @@ document.getElementById('search').addEventListener('submit', (e) => {
   if (k) { location.href = k; return; }
   location.href = 'https://duckduckgo.com/?q=' + encodeURIComponent(q);
 });
+
+// The hint names the shortcut Chromium actually bound, and says nothing at all
+// when the key was taken by the browser and never assigned to us.
+const hint = document.getElementById('hint');
+if (hasExt && chrome.commands && chrome.commands.getAll) {
+  chrome.commands.getAll((cmds) => {
+    const c = (cmds || []).find((x) => x.name === 'open-assistant');
+    const k = c && c.shortcut ? String(c.shortcut) : '';
+    const keys = k ? '<kbd>' + k.split('+').join('</kbd>+<kbd>') + '</kbd> ' : '';
+    hint.innerHTML = keys + 'presets and the assistant switch live in the UMBRA settings';
+  });
+}
