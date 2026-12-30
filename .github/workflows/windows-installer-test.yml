@@ -187,6 +187,75 @@ jobs:
             }
           }
 
+          if (mode === 'omni' || mode === 'panel') {
+            const sw = browser.targets().find((t) => t.type() === 'service_worker' && /chrome-extension:\/\/[a-p]{32}\/background\.js/.test(t.url()));
+            if (!sw) {
+              log('EXT no service worker target');
+            } else {
+              const extId = sw.url().split('/')[2];
+              log('EXT id=' + extId);
+              const w = await sw.worker();
+              if (mode === 'omni') {
+                const r = await w.evaluate(async () => {
+                  const mf = chrome.runtime.getManifest();
+                  return {
+                    keyword: mf.omnibox ? mf.omnibox.keyword : null,
+                    entered: chrome.omnibox && chrome.omnibox.onInputEntered.hasListeners ? chrome.omnibox.onInputEntered.hasListeners() : null,
+                    changed: chrome.omnibox && chrome.omnibox.onInputChanged.hasListeners ? chrome.omnibox.onInputChanged.hasListeners() : null,
+                    wa: omniboxTarget('wa hello there').url,
+                    meet: omniboxTarget('meet').url,
+                    teams: omniboxTarget('teams').url,
+                    dc: omniboxTarget('dc').url,
+                    search: omniboxTarget('umbra browser').url,
+                  };
+                });
+                log('OMNI ' + JSON.stringify(r));
+                await w.evaluate(async () => { await chrome.tabs.create({ url: omniboxTarget('meet').url }); });
+                await sleep(5000);
+                const meetPage = (await browser.pages()).find((p) => /meet\.google\.com/.test(p.url()));
+                if (meetPage) {
+                  await meetPage.bringToFront();
+                  await sleep(1500);
+                  await shot(meetPage, '09-omni-meet');
+                  log('OMNI opened ' + meetPage.url());
+                } else {
+                  log('OMNI no meet page');
+                }
+              }
+              if (mode === 'panel') {
+                const site = await browser.newPage();
+                await site.goto('https://example.com', { waitUntil: 'domcontentloaded', timeout: 120000 });
+                await sleep(2500);
+                const p = await browser.newPage();
+                await p.goto('chrome-extension://' + extId + '/panel.html', { waitUntil: 'domcontentloaded' });
+                await sleep(2500);
+                await p.bringToFront();
+                await sleep(800);
+                const info = await p.evaluate(() => ({
+                  darkSwitch: !!document.getElementById('darkSite'),
+                  blockSwitch: !!document.getElementById('blockSite'),
+                  darkHost: (document.getElementById('darkHost') || {}).textContent,
+                  blockHost: (document.getElementById('blockHost') || {}).textContent,
+                  rules: (document.getElementById('blockRules') || {}).textContent,
+                  calls: [...document.querySelectorAll('[data-call]')].map((b) => b.dataset.call),
+                }));
+                log('PANEL ' + JSON.stringify(info));
+                await shot(p, '10-panel');
+                const before = (await browser.pages()).length;
+                await p.click('[data-call="meet"]');
+                await sleep(5000);
+                const after = await browser.pages();
+                log('PANEL call-new-tabs=' + (after.length - before) + ' urls=' + JSON.stringify(after.map((x) => x.url())));
+                const meet = after.find((x) => /meet\.google\.com/.test(x.url()));
+                if (meet) {
+                  await meet.bringToFront();
+                  await sleep(1500);
+                  await shot(meet, '11-panel-meet');
+                }
+              }
+            }
+          }
+
           if (mode === 'dark') {
             const page = pages[0];
             await page.goto('https://example.com', { waitUntil: 'domcontentloaded', timeout: 120000 });
@@ -491,11 +560,38 @@ jobs:
             "DEBUGLOG missing at $log" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
           }
 
+      - name: Check the shipped blocklist and the omnibox keyword
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ext = Join-Path $env:LOCALAPPDATA 'Programs\UMBRA\ext'
+          $rules = Join-Path $ext 'rules\block.json'
+          if (Test-Path $rules) {
+            $doc = Get-Content $rules -Raw | ConvertFrom-Json
+            $domains = 0
+            foreach ($r in $doc.rules) { $domains += $r.condition.requestDomains.Count }
+            "RULESET name=$($doc.name) rules=$($doc.rules.Count) domains=$domains bytes=$((Get-Item $rules).Length)" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          } else {
+            "RULESET missing at $rules" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          }
+          $mf = Join-Path $ext 'manifest.json'
+          if (Test-Path $mf) {
+            $m = Get-Content $mf -Raw | ConvertFrom-Json
+            "MANIFEST omnibox=$($m.omnibox.keyword) dnr=$($m.declarative_net_request.rule_resources[0].path)" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          }
+
       - name: Check blocking and the per-site allow
         continue-on-error: true
         shell: pwsh
         run: |
           node "$env:RUNNER_TEMP\smoke.mjs" block 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+
+      - name: Check the omnibox shortcuts and the panel switches
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          node "$env:RUNNER_TEMP\smoke.mjs" omni 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          node "$env:RUNNER_TEMP\smoke.mjs" panel 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
 
       - name: Check forced dark on a plain page
         continue-on-error: true
