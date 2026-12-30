@@ -87,16 +87,34 @@ The package people install is `ext/` + `ext-theme/` + `chromium/installer/`. `ma
 | Name, logo, per-theme logo | works | start page mark, tab favicon, taskbar icon from `chrome.dll`, window title |
 | Start page | works | extension new-tab override, proven on a fresh profile on Windows |
 | Seven colour presets | works | `shared/presets.json` -> `ext/presets.js` |
-| Vertical tabs, either side | **not built** | `--enable-features=VerticalTabs` (and two combos) changed nothing on the installed build; the tab strip is browser UI an extension cannot touch. Profile pref `vertical_tabs.enabled` is seeded in `profile-seed/Default/Preferences` and is under test |
+| Vertical tabs, either side | **works on the left** | The feature flag does nothing on this build, but the profile pref does: `vertical_tabs.enabled` is seeded in `profile-seed/Default/Preferences` and the installed build shows the tab strip on the left, proven with a screenshot on Windows. Right side is a pref we have not found |
 | Opera GX glow and animation | **partly** | start page only: glow, idle float, hover lift. The frame gets flat colours from `ext-theme`, no glow, no animation |
-| Pinned call buttons | **partly** | tiles on the start page plus typed shortcuts in UMBRA's own search box. No toolbar action, no real omnibox keywords |
-| Push-to-talk voice | **not built** | `ext/panel.js` uses `SpeechRecognition` when the browser has it and otherwise says "Voice is not available in this build". The whisper model is Electron-only |
+| Pinned call buttons | **works** | tiles on the start page, buttons in the toolbar panel (Meet, WhatsApp, Teams, Discord), typed shortcuts in UMBRA's own search box, and one real omnibox keyword: `umbra wa <text>`, `umbra meet`, `umbra teams`, `umbra dc`, anything else searches. Chromium allows one omnibox keyword per extension, so the four are sub-commands of that one |
+| Push-to-talk voice | **measured, not working** | `ext/panel.js` has a hold-to-talk button that uses the browser's own `SpeechRecognition` and says "Voice is not available in this build" when there is none. The smoke test now starts a recognizer with a fake microphone and logs the result, because open-source Chromium builds ship without Google's speech service. The whisper model is Electron-only. A real on-device voice layer means bundling a model in the extension, which has not been started |
 | Assistant on his own Gemini key | works | `ext/panel.html` side panel, `gemini-2.5-flash-lite`, off by default, key and switch separate |
-| Our own sync for bookmarks and settings | **not built** | nothing in `ext/` syncs anything. Plan agreed: private gist, classic token with only the `gist` scope in `chrome.storage.local`, per-item last-writer-wins, no polling |
+| Our own sync for bookmarks and settings | **built, never run** | private gist, classic token with the `gist` scope in `chrome.storage.local`, per-item last-writer-wins on a timestamp, a Sync now button and a push three seconds after a change, no polling. It carries the preset and the dark and blocking site lists only, never the assistant key. Exercising it needs a real token, so nothing about it is proven yet. Bookmarks are not synced: the extension has no bookmarks permission and that is deliberate for now |
 | Import from his Chrome profile | **manual only** | Chromium does not import on first run; Settings > Import bookmarks and settings |
-| Forced dark on sites with none | **not built** | no injected stylesheet, no flag, no code in the package |
-| Ad and tracker blocking with per-site control | **not built in the package** | `data/blocklist.txt` and `data/cosmetic.txt` are read by the Electron build only. In the Chromium package the blocker is a store extension; uBlock Origin Lite is proven to install and run |
+| Forced dark on sites with none | **works** | injected filter stylesheet from `ext/background.js` with a luminance probe so dark pages are left alone, media re-inverted, a per-site switch and a global one in the panel. Proven with a screenshot of a plain page |
+| Ad and tracker blocking with per-site control | **built, proof in progress** | own code, MIT-clean, no vendored uBO: the build regenerates `ext/rules/block.json` from the dated StevenBlack hosts list (a bare JSON list of rules, because Chrome rejects the object form with "Rules file must contain a list"), writes `ext/rules/block-meta.json` with the source and date the panel shows, and the per-site allow is a `priority 100 allowAllRequests` dynamic rule. The per-site switch sits next to the dark switch in the panel. Blocked and allowed screenshots come from the smoke run |
 | Chrome Web Store extensions | works | proven on Windows: uBlock Origin Lite installed through the store UI, listed in `chrome://extensions` |
 | Installer, uninstaller, shortcuts, per-user install | works | silent install exits 0, 267+ files, HKCU entry, desktop and Start Menu shortcuts |
 
 Two Chromium marks are gone from the first screen and should stay gone: the "Customize Chromium" pill (`--disable-features=NtpFooter`) and the "Restore pages? Chromium didn't shut down correctly" bubble (`--hide-crash-restore-bubble`). The third one, the "Press tab then enter to ask AI Mode" hint in the omnibox, is not removable without compiling: every plausible `--disable-features` name was measured and a whole-string patch of the shipped `.pak` found nothing, so the text is assembled at runtime from fragments. Do not re-try it blind; it needs a compiled fork.
+
+## Sync: what the first run needs from him
+
+Sync is in the extension but has never run, because it needs a token only he can make. The steps, in the order the options page asks for them:
+
+1. On GitHub, Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token (classic). Tick **only** the `gist` box. Pick an expiry he is comfortable with; when it expires, sync stops and the options page says the token was rejected.
+2. Paste it into UMBRA settings, Sync, "GitHub token, gist scope". The page checks it with one call to the gists list before storing it and says which of these went wrong: the token was rejected, the token works but has no gist scope, or GitHub could not be reached. Nothing is stored unless the call passed.
+3. Press "Create private gist". The gist id lands in the field next to it and the gist appears on his account as `umbra-sync.json`.
+4. On any other machine, paste the same token and that gist id, then press "Sync now".
+
+What he should know before he starts, in the same words the options page uses: the token sits in that browser profile only; the gist is a file on his GitHub account, so anyone with the token or the gist link can read it, and GitHub keeps its history; private means unlisted, not encrypted.
+
+## Defects the Windows test caught that a build log would not
+
+- Chrome refused the whole extension because the ruleset file was wrapped in an object instead of being a bare list. With the extension rejected, the start page never appeared and every later check was meaningless.
+- The blocklist parser read the first field of each hosts line, which is `0.0.0.0`, so the shipped ruleset had no domains in it and the browser blocked nothing while looking healthy. The build now refuses to produce a package when the list comes out under 1000 hosts.
+- The smoke test picked the first extension service worker it found and there are three on that profile, so it was calling into someone else's extension. It now resolves our own id from the newtab page first.
+- A green job is not proof. Two of those checks were marked `continue-on-error`, crashed, and the job still went green. Read the report lines, not the tick.
