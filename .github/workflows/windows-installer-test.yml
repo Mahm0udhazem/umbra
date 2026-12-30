@@ -1,0 +1,405 @@
+name: Windows installer smoke test
+
+# The test nobody had run: take the installer that ships on the release page,
+# install it on a real Windows machine, start the shipped launcher, check the
+# first window is the UMBRA start page, install one extension from the Chrome
+# Web Store through the browser UI, and keep the screenshots.
+# Evidence lands on the branch ci/windows-smoke and in the run artifact.
+
+on:
+  push:
+    paths:
+      - '.github/workflows/windows-installer-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      SHOTS: ${{ github.workspace }}\evidence
+      SETUP_NAME: Umbra-Setup-0.1.0.exe
+      SETUP_SHA256: 4be3e9a9dc2e9dc6cd0593b5db5dd3629e510a9b17f8474ac146176225842233
+      SETUP_BYTES: '327496499'
+      SETUP_URL: https://github.com/Mahm0udhazem/umbra/releases/download/v0.2.0/Umbra-Setup-0.1.0.exe
+      CDP_PORT: '9222'
+      STORE_EXT: ddkjiahejlhfcafbddmgiahcphecmpfh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Write the helper scripts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force "$env:SHOTS" | Out-Null
+          npm init -y --silent 2>&1 | Out-Null
+          npm i puppeteer-core --no-audit --no-fund --silent 2>&1 | Out-Null
+
+          $js = @'
+          import puppeteer from 'puppeteer-core';
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const shots = process.env.SHOTS;
+          const mode = process.argv[2] || 'inspect';
+          const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+          const log = (...a) => console.log(...a);
+          const profile = path.join(process.env.LOCALAPPDATA, 'UMBRA', 'profile');
+
+          async function connect() {
+            const url = 'http://127.0.0.1:' + (process.env.CDP_PORT || '9222');
+            let last;
+            for (let i = 0; i < 60; i++) {
+              try {
+                return await puppeteer.connect({ browserURL: url, defaultViewport: null, protocolTimeout: 240000 });
+              } catch (e) {
+                last = e;
+                await sleep(1000);
+              }
+            }
+            throw new Error('no debugging port after 60s: ' + last);
+          }
+
+          async function shot(page, name) {
+            const p = path.join(shots, name + '.png');
+            await page.screenshot({ path: p });
+            log('SHOT ' + p);
+          }
+
+          const browser = await connect();
+          const pages = await browser.pages();
+          log('PAGES ' + JSON.stringify(pages.map((p) => p.url())));
+
+          if (mode === 'inspect') {
+            const page = pages[0];
+            await page.bringToFront().catch(() => {});
+            log('URL ' + page.url());
+            log('TITLE ' + (await page.title()));
+            const info = await page.evaluate(() => ({
+              title: document.title,
+              svgs: document.querySelectorAll('svg').length,
+              headings: [...document.querySelectorAll('h1,h2,h3')].map((e) => (e.innerText || '').trim()).filter(Boolean).slice(0, 6),
+              body: (document.body ? document.body.innerText : '').slice(0, 600),
+            }));
+            log('PAGE ' + JSON.stringify(info));
+            await shot(page, '01-first-window');
+          }
+
+          if (mode === 'store') {
+            const page = pages[0];
+            await page.goto('https://chromewebstore.google.com/detail/' + process.env.STORE_EXT, { waitUntil: 'domcontentloaded', timeout: 120000 });
+            await sleep(7000);
+            await page.bringToFront().catch(() => {});
+            await shot(page, '03-store-page');
+            const text = await page.evaluate(() => (document.body ? document.body.innerText : '').slice(0, 500));
+            log('STOREPAGE ' + JSON.stringify(text));
+            const handle = await page.evaluateHandle(() => {
+              const all = [...document.querySelectorAll('button, a, div[role="button"]')];
+              return all.find((e) => /add to chrome/i.test((e.innerText || '') + ' ' + (e.getAttribute('aria-label') || ''))) || null;
+            });
+            const el = handle.asElement();
+            if (!el) {
+              log('CLICK none');
+              await shot(page, '03b-no-add-button');
+            } else {
+              await el.click();
+              log('CLICK add-to-chrome');
+              await sleep(4000);
+              await shot(page, '04-after-add-click');
+            }
+          }
+
+          if (mode === 'verify') {
+            const dir = path.join(profile, 'Default', 'Extensions', process.env.STORE_EXT);
+            log('EXTDIR ' + dir + ' exists=' + fs.existsSync(dir));
+            if (fs.existsSync(dir)) log('EXTVERSIONS ' + JSON.stringify(fs.readdirSync(dir)));
+            const prefsPath = path.join(profile, 'Default', 'Preferences');
+            if (fs.existsSync(prefsPath)) {
+              const prefs = JSON.parse(fs.readFileSync(prefsPath, 'utf8'));
+              const s = (prefs.extensions && prefs.extensions.settings) || {};
+              log('PREFS_EXTENSIONS ' + JSON.stringify(Object.keys(s).map((k) => ({ id: k, location: s[k].location, state: s[k].state, from_webstore: s[k].from_webstore, path: s[k].path }))));
+            } else {
+              log('PREFS missing');
+            }
+            const page = pages[0];
+            try {
+              await page.goto('chrome://extensions', { waitUntil: 'domcontentloaded', timeout: 60000 });
+              await sleep(4000);
+              await shot(page, '05-extensions-page');
+              const names = await page.evaluate(() => {
+                const out = [];
+                const mgr = document.querySelector('extensions-manager');
+                const list = mgr && mgr.shadowRoot ? mgr.shadowRoot.querySelector('extensions-item-list') : null;
+                const root = list && list.shadowRoot ? list.shadowRoot : null;
+                if (root) {
+                  for (const item of root.querySelectorAll('extensions-item')) {
+                    const t = item.shadowRoot ? item.shadowRoot.textContent : item.textContent;
+                    out.push((t || '').replace(/\s+/g, ' ').trim().slice(0, 140));
+                  }
+                }
+                return out;
+              });
+              log('CHROME_EXTENSIONS ' + JSON.stringify(names));
+            } catch (e) {
+              log('EXTENSIONS_PAGE failed ' + e.message);
+            }
+          }
+
+          browser.disconnect();
+          '@
+          Set-Content -Path "$env:RUNNER_TEMP\smoke.mjs" -Value $js -Encoding utf8
+
+          $ps = @'
+          param([string]$Action = 'shot', [string]$Out = '', [int]$Wait = 40)
+
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
+          $script:uia = $false
+          try {
+            Add-Type -AssemblyName UIAutomationClient
+            Add-Type -AssemblyName UIAutomationTypes
+            $script:uia = $true
+          } catch {
+            "UIA unavailable: $($_.Exception.Message)"
+          }
+
+          $shell = New-Object -ComObject WScript.Shell
+
+          function Focus-Browser {
+            $p = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+            if (-not $p) { return $null }
+            [void]$shell.AppActivate($p.Id)
+            Start-Sleep -Milliseconds 700
+            return $p
+          }
+
+          function Get-WindowTitles {
+            $out = @()
+            if ($script:uia) {
+              try {
+                $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Window)
+                $root = [System.Windows.Automation.AutomationElement]::RootElement
+                $wins = $root.FindAll([System.Windows.Automation.TreeScope]::Children, $cond)
+                foreach ($w in $wins) { if ($w.Current.Name) { $out += $w.Current.Name } }
+              } catch { $out += "uia-error: $($_.Exception.Message)" }
+            }
+            return $out
+          }
+
+          if ($Action -eq 'shot') {
+            if (-not $Out) { $Out = Join-Path $env:SHOTS 'screen.png' }
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save($Out, [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose()
+            $bmp.Dispose()
+            "SCREEN $($b.Width)x$($b.Height) -> $Out"
+          }
+
+          if ($Action -eq 'windows') {
+            "WINDOWS " + ((Get-WindowTitles) -join ' | ')
+            Get-Process chrome -ErrorAction SilentlyContinue | Select-Object Id, MainWindowTitle | ForEach-Object { "PROC $($_.Id) $($_.MainWindowTitle)" }
+          }
+
+          if ($Action -eq 'dialog') {
+            $deadline = (Get-Date).AddSeconds($Wait)
+            $accepted = $false
+            $tries = 0
+            while ((Get-Date) -lt $deadline -and -not $accepted) {
+              $tries++
+              [void](Focus-Browser)
+              if ($script:uia) {
+              $root = [System.Windows.Automation.AutomationElement]::RootElement
+              $winCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Window)
+              foreach ($w in $root.FindAll([System.Windows.Automation.TreeScope]::Children, $winCond)) {
+                $btnCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
+                foreach ($btn in $w.FindAll([System.Windows.Automation.TreeScope]::Descendants, $btnCond)) {
+                  if ($btn.Current.Name -match '^Add extension') {
+                    $pat = $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+                    $pat.Invoke()
+                    "UIA invoked '$($btn.Current.Name)' in window '$($w.Current.Name)'"
+                    $accepted = $true
+                    break
+                  }
+                }
+                if ($accepted) { break }
+              }
+              }
+              if (-not $accepted -and ($tries % 3 -eq 0)) {
+                [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+                "SENDKEYS enter (try $tries)"
+              }
+              if (-not $accepted) { Start-Sleep -Seconds 2 }
+            }
+            "DIALOG accepted=$accepted tries=$tries"
+            if (-not $accepted) { exit 1 }
+          }
+          '@
+          Set-Content -Path "$env:RUNNER_TEMP\win.ps1" -Value $ps -Encoding utf8
+
+          "helpers written"
+          node -e "console.log('node', process.version)"
+          Get-Content "$env:RUNNER_TEMP\smoke.mjs" | Measure-Object -Line | ForEach-Object { "smoke.mjs lines $($_.Lines)" }
+          Get-Content "$env:RUNNER_TEMP\win.ps1" | Measure-Object -Line | ForEach-Object { "win.ps1 lines $($_.Lines)" }
+
+      - name: Download the installer that ships on the release page
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP $env:SETUP_NAME
+          curl.exe -sSL --retry 3 --retry-delay 2 -o $out $env:SETUP_URL
+          if (-not (Test-Path $out)) { throw 'download failed' }
+          $f = Get-Item $out
+          $hash = (Get-FileHash $out -Algorithm SHA256).Hash.ToLower()
+          $lines = @(
+            "DOWNLOAD bytes=$($f.Length) expected=$env:SETUP_BYTES",
+            "DOWNLOAD sha256=$hash expected=$env:SETUP_SHA256",
+            "DOWNLOAD authenticode=$((Get-AuthenticodeSignature $out).Status)"
+          )
+          $lines | ForEach-Object { $_ }
+          $lines | Out-File -FilePath "$env:SHOTS\report.txt" -Append -Encoding utf8
+          if ($f.Length -ne [int]$env:SETUP_BYTES) { throw "size mismatch: $($f.Length)" }
+          if ($hash -ne $env:SETUP_SHA256) { throw "sha256 mismatch: $hash" }
+
+      - name: Install it silently
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\UMBRA'
+          $p = Start-Process -FilePath (Join-Path $env:RUNNER_TEMP $env:SETUP_NAME) -ArgumentList '/S' -PassThru -Wait
+          Start-Sleep -Seconds 5
+          $lines = @("INSTALL exit=$($p.ExitCode)", "INSTALL dir=$dir exists=$(Test-Path $dir)")
+          foreach ($f in @('chrome.exe','UMBRA.exe','Uninstall.exe','ext\manifest.json','ext\background.js','master_preferences','ext-theme\manifest.json','version.txt','Update-Umbra.ps1')) {
+            $lines += "INSTALL $f = $(Test-Path (Join-Path $dir $f))"
+          }
+          $lnk = Join-Path $env:USERPROFILE 'Desktop\UMBRA.lnk'
+          $lines += "INSTALL desktop shortcut = $(Test-Path $lnk)"
+          $lines += "INSTALL registry = $((Get-ItemProperty 'HKCU:\Software\UMBRA' -ErrorAction SilentlyContinue).InstallDir)"
+          if (Test-Path (Join-Path $dir 'chrome.exe')) {
+            $lines += "INSTALL chrome version = $((Get-Item (Join-Path $dir 'chrome.exe')).VersionInfo.ProductVersion)"
+          }
+          $count = 0
+          $size = 0
+          if (Test-Path $dir) {
+            $files = Get-ChildItem $dir -Recurse -File
+            $count = $files.Count
+            $size = ($files | Measure-Object -Property Length -Sum).Sum
+          }
+          $lines += "INSTALL files=$count bytes=$size"
+          $lines | ForEach-Object { $_ }
+          $lines | Out-File -FilePath "$env:SHOTS\report.txt" -Append -Encoding utf8
+          if (-not (Test-Path (Join-Path $dir 'chrome.exe'))) { throw 'chrome.exe missing after install' }
+
+      - name: Launch the shipped launcher and screenshot what a person sees
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\UMBRA'
+          Start-Process -FilePath (Join-Path $dir 'UMBRA.exe')
+          Start-Sleep -Seconds 30
+          $lines = @()
+          $lines += (Get-Process chrome -ErrorAction SilentlyContinue | Select-Object -First 5 | ForEach-Object { "LAUNCH proc $($_.Id) '$($_.MainWindowTitle)'" })
+          $lines += (& "$env:RUNNER_TEMP\win.ps1" -Action windows)
+          & "$env:RUNNER_TEMP\win.ps1" -Action shot -Out "$env:SHOTS\02-launcher-screen.png" | ForEach-Object { $lines += $_ }
+          $lines | ForEach-Object { $_ }
+          $lines | Out-File -FilePath "$env:SHOTS\report.txt" -Append -Encoding utf8
+          Get-Process chrome, UMBRA -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 4
+          "LAUNCH stopped"
+
+      - name: Launch again with a debugging port and inspect the first tab
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\UMBRA'
+          $prof = Join-Path $env:LOCALAPPDATA 'UMBRA\profile'
+          Remove-Item $prof -Recurse -Force -ErrorAction SilentlyContinue
+          $cargs = @(
+            '--no-first-run',
+            '--no-default-browser-check',
+            "--load-extension=$dir\ext,$dir\ext-theme",
+            "--user-data-dir=$prof",
+            "--remote-debugging-port=$env:CDP_PORT",
+            '--remote-allow-origins=*',
+            '--window-size=1440,900',
+            '--window-position=0,0',
+            '--enable-logging'
+          )
+          Start-Process -FilePath (Join-Path $dir 'chrome.exe') -ArgumentList $cargs
+          Start-Sleep -Seconds 25
+          node "$env:RUNNER_TEMP\smoke.mjs" inspect 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          & "$env:RUNNER_TEMP\win.ps1" -Action shot -Out "$env:SHOTS\02b-debug-screen.png" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          $log = Join-Path $prof 'chrome_debug.log'
+          if (Test-Path $log) {
+            "DEBUGLOG ext-theme mentions:"
+            Select-String -Path $log -Pattern 'ext-theme|Failed to load extension|Manifest file is missing' | Select-Object -First 10 | ForEach-Object { "LOG " + $_.Line } | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          } else {
+            "DEBUGLOG missing at $log" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          }
+
+      - name: Install an extension from the Chrome Web Store through the UI
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          node "$env:RUNNER_TEMP\smoke.mjs" store 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          & "$env:RUNNER_TEMP\win.ps1" -Action dialog -Wait 50 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          Start-Sleep -Seconds 10
+          & "$env:RUNNER_TEMP\win.ps1" -Action shot -Out "$env:SHOTS\04b-after-dialog-screen.png" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          & "$env:RUNNER_TEMP\win.ps1" -Action windows | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+
+      - name: Verify the extension landed
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          node "$env:RUNNER_TEMP\smoke.mjs" verify 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+
+      - name: Save the evidence
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-Process chrome, UMBRA -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+          New-Item -ItemType Directory -Force "$env:GITHUB_WORKSPACE\docs\test-run" | Out-Null
+          Copy-Item "$env:SHOTS\*" "$env:GITHUB_WORKSPACE\docs\test-run" -Force -ErrorAction SilentlyContinue
+          Get-ChildItem "$env:GITHUB_WORKSPACE\docs\test-run" | ForEach-Object { "EVIDENCE $($_.Name) $($_.Length)" }
+          git config user.name 'umbra-ci'
+          git config user.email 'actions@users.noreply.github.com'
+          git checkout -B ci/windows-smoke
+          git add docs/test-run
+          git commit -m "Windows installer smoke run $env:GITHUB_RUN_ID" 2>&1 | Out-String
+          git push -f origin ci/windows-smoke 2>&1 | Out-String
+
+      - name: Report the verdict
+        shell: pwsh
+        run: |
+          $r = Get-Content "$env:SHOTS\report.txt" -Raw
+          $fail = @()
+          if ($r -notmatch 'INSTALL exit=0') { $fail += 'installer did not exit 0' }
+          if ($r -notmatch 'INSTALL chrome\.exe = True') { $fail += 'chrome.exe not installed' }
+          if ($r -notmatch 'URL chrome-extension://') { $fail += 'first tab was not the UMBRA start page' }
+          if ($r -notmatch 'EXTDIR .* exists=True') { $fail += 'store extension not installed' }
+          if ($fail.Count) {
+            $fail | ForEach-Object { "VERDICT FAIL: $_" }
+            exit 1
+          }
+          "VERDICT PASS"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-smoke-evidence
+          path: evidence
+          retention-days: 30
