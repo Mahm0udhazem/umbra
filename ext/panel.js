@@ -146,7 +146,13 @@ function blockState() {
   });
   if (chrome.declarativeNetRequest && chrome.declarativeNetRequest.getEnabledRulesets) {
     chrome.declarativeNetRequest.getEnabledRulesets((ids) => {
-      if (blockRules) blockRules.textContent = 'rulesets: ' + ((ids || []).join(', ') || 'none');
+      const on = (ids || []).join(', ') || 'none';
+      fetch(chrome.runtime.getURL('rules/block-meta.json'))
+        .then((r) => r.json())
+        .then((m) => {
+          if (blockRules) blockRules.textContent = 'ruleset ' + on + ' \u00b7 ' + m.rules + ' rules \u00b7 list dated ' + m.date;
+        })
+        .catch(() => { if (blockRules) blockRules.textContent = 'ruleset: ' + on; });
     });
   }
 }
