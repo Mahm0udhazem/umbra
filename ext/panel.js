@@ -101,3 +101,30 @@ if (!SR) {
   mic.addEventListener('mouseup', stop);
   mic.addEventListener('mouseleave', stop);
 }
+
+// Forced dark: a per-site switch and a global one. The background worker holds the
+// state; this only asks it and reflects the answer.
+const darkSite = document.getElementById('darkSite');
+const darkAll = document.getElementById('darkAll');
+const darkHost = document.getElementById('darkHost');
+function darkState() {
+  chrome.runtime.sendMessage({ type: 'dark' }, (r) => {
+    if (!r || !r.ok) {
+      darkHost.textContent = 'no site here';
+      return;
+    }
+    darkHost.textContent = r.host ? r.host : 'no site here';
+    darkSite.checked = r.host ? r.off.indexOf(r.host) === -1 : false;
+    darkSite.disabled = !r.host;
+    darkAll.checked = Boolean(r.enabled);
+  });
+}
+if (darkSite && darkAll) {
+  darkSite.addEventListener('change', () => {
+    chrome.runtime.sendMessage({ type: 'dark', action: 'toggle-site' }, () => darkState());
+  });
+  darkAll.addEventListener('change', () => {
+    chrome.runtime.sendMessage({ type: 'dark', action: 'set', enabled: darkAll.checked }, () => darkState());
+  });
+  darkState();
+}
