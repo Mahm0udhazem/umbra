@@ -24,5 +24,5 @@ Section
   ; by our page, and NtpFooter is the single feature that gates it. Measured one at
   ; a time on a clean profile: NtpFooter removes it, NewTabPageFooter and
   ; NtpFooterBadgingPolicies change nothing.
-  Exec '"$EXEDIR\chrome.exe" --no-first-run --no-default-browser-check --disable-features=NtpFooter --load-extension="$EXEDIR\ext,$EXEDIR\ext-theme" --user-data-dir="$LOCALAPPDATA\UMBRA\profile"'
+  Exec '"$EXEDIR\chrome.exe" --no-first-run --no-default-browser-check --disable-features=NtpFooter --disable-session-crashed-bubble --load-extension="$EXEDIR\ext,$EXEDIR\ext-theme" --user-data-dir="$LOCALAPPDATA\UMBRA\profile"'
 SectionEnd
