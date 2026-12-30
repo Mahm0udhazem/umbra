@@ -7,16 +7,16 @@ Unicode true
 !endif
 
 !define APPNAME "UMBRA"
-!define VERSION "0.1.0"
+!define VERSION "0.3.0"
 !define PUBLISHER "Mahmoud Hazem"
 !define LAUNCHARGS '--load-extension="$INSTDIR\ext" --user-data-dir="$LOCALAPPDATA\UMBRA\profile"'
 
 Name "${APPNAME} ${VERSION}"
-VIProductVersion "0.1.0.0"
+VIProductVersion "0.3.0.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "FileDescription" "${APPNAME} setup"
 VIAddVersionKey "CompanyName" "${PUBLISHER}"
-VIAddVersionKey "FileVersion" "0.1.0.0"
+VIAddVersionKey "FileVersion" "0.3.0.0"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "MIT"
 OutFile "Umbra-Setup-${VERSION}.exe"
