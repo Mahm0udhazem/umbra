@@ -36,7 +36,7 @@
  "commands": {
   "open-assistant": {
    "suggested_key": {
-    "default": "Ctrl+Shift+A"
+    "default": "Alt+Shift+U"
    },
    "description": "Open the UMBRA assistant"
   }
