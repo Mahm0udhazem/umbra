@@ -207,7 +207,12 @@ jobs:
           }
 
           if (mode === 'block') {
-            const target = 'https://doubleclick.net/';
+            // doubleclick.net redirects into marketingplatform.google.com, which is
+            // itself on the list, so it can never show a loaded page even when the
+            // allow works. A host under the same domain that answers on its own is a
+            // fair test of the switch: blocked gives ERR_BLOCKED_BY_CLIENT, allowed
+            // gives whatever Google serves.
+            const target = 'https://securepubads.g.doubleclick.net/';
             const p1 = await browser.newPage();
             await p1.bringToFront();
             await sleep(1000);
@@ -235,6 +240,12 @@ jobs:
                 log('BLOCK allowlist-error ' + e.message);
               }
               log('BLOCK allowlisted=' + JSON.stringify(r));
+              try {
+                const dyn = await w.evaluate(async () => await chrome.declarativeNetRequest.getDynamicRules());
+                log('BLOCK dynamic-rules=' + JSON.stringify(dyn));
+              } catch (e) {
+                log('BLOCK dynamic-rules-error ' + e.message);
+              }
               const p2 = await browser.newPage();
               await p2.bringToFront();
               await sleep(1000);
@@ -246,7 +257,9 @@ jobs:
                 log('BLOCK allowed-load-error ' + e.message);
               }
               await sleep(2500);
-              log('BLOCK after-allow allowed=' + allowed + ' url=' + p2.url());
+              let title = '';
+              try { title = await p2.title(); } catch (e) {}
+              log('BLOCK after-allow allowed=' + allowed + ' url=' + p2.url() + ' title=' + title);
               await shot(p2, '08-block-allowed');
               screenShot('08b-block-allowed-screen');
               try {
