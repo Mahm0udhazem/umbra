@@ -64,6 +64,47 @@ jobs:
           Copy-Item stage/chrome-win/* chromium/Umbra -Recurse -Force
           Copy-Item ext chromium/Umbra/ext -Recurse -Force
           Copy-Item ext-theme chromium/Umbra/ext-theme -Recurse -Force
+          # The blocker ruleset is generated here rather than committed: 85k hosts
+          # turn into ~86 declarativeNetRequest rules of 1000 requestDomains each,
+          # which keeps the repository small and the rule budget well under the
+          # 30k static limit.
+          # Refresh the list from a dated upstream source at build time, so the rules
+          # are not frozen at whatever was committed once. The committed list is the
+          # fallback if the fetch fails, and the date goes into the ruleset name.
+          $sourceUrl = 'https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts'
+          $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+          try {
+            $live = (Invoke-WebRequest -UseBasicParsing -Uri $sourceUrl -TimeoutSec 90).Content
+            if ($live -and $live.Length -gt 10000) {
+              $live | Set-Content 'data/blocklist.txt' -Encoding utf8
+              "BLOCKER source=$sourceUrl bytes=$($live.Length) date=$stamp"
+            } else {
+              "BLOCKER source returned too little, using the committed list"
+            }
+          } catch {
+            "BLOCKER fetch failed ($($_.Exception.Message)), using the committed list"
+          }
+          New-Item -ItemType Directory -Force 'chromium/Umbra/ext/rules' | Out-Null
+          $hosts = Get-Content data/blocklist.txt |
+            Where-Object { $_ -and -not $_.TrimStart().StartsWith('#') } |
+            ForEach-Object { ($_.Trim() -split '\s+')[0] -replace '^0\.0\.0\.0\.', '' } |
+            Where-Object { $_ } | Sort-Object -Unique
+          $rules = New-Object System.Collections.ArrayList
+          $id = 1
+          $i = 0
+          $types = @('main_frame','sub_frame','stylesheet','script','image','font','object','xmlhttprequest','ping','media','websocket','other')
+          while ($i -lt $hosts.Count) {
+            $last = [Math]::Min($i + 999, $hosts.Count - 1)
+            $chunk = @($hosts[$i..$last])
+            [void]$rules.Add([ordered]@{ id = $id; priority = 1; action = @{ type = 'block' }; condition = @{ requestDomains = $chunk; resourceTypes = $types } })
+            $id++
+            $i += 1000
+          }
+          $doc = [ordered]@{ name = "UMBRA block $stamp"; version = '1.0'; rules = @($rules) }
+          $doc | ConvertTo-Json -Depth 8 -Compress | Set-Content 'chromium/Umbra/ext/rules/block.json' -Encoding utf8 -NoNewline
+          Copy-Item data/cosmetic.txt 'chromium/Umbra/ext/rules/cosmetic.txt' -Force
+          "BLOCKER hosts=$($hosts.Count) rules=$($rules.Count)"
+
           Copy-Item chromium/master_preferences chromium/Umbra/master_preferences -Force
           # A plain Chromium build shows its own welcome page on a profile that has
           # never run, and --no-first-run does not stop it. Ship a seed the launcher
