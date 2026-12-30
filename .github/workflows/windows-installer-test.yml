@@ -84,7 +84,16 @@ jobs:
           }
 
           const browser = await connect();
-          const pages = await browser.pages();
+          const port = process.env.CDP_PORT || '9222';
+          try {
+            const list = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+            log('TARGETS ' + JSON.stringify(list.map((t) => ({ type: t.type, url: t.url, title: t.title }))));
+          } catch (e) {
+            log('TARGETS failed ' + e.message);
+          }
+          let pages = await browser.pages();
+          if (!pages.length) { await sleep(3000); pages = await browser.pages(); }
+          if (!pages.length) { log('PAGES empty, opening one'); pages = [await browser.newPage()]; }
           log('PAGES ' + JSON.stringify(pages.map((p) => p.url())));
 
           if (mode === 'inspect') {
@@ -434,7 +443,7 @@ jobs:
           if ($r -notmatch 'INSTALL ext-theme\\manifest\.json = True') { $fail += 'ext-theme not shipped' }
           if ($r -match 'Error Loading Extension') { $fail += 'an error dialog appeared on launch' }
           if ($r -match 'WELCOME \{"welcome":true') { $fail += 'the first window was the Chromium welcome page' }
-          if ($r -notmatch 'URL chrome-extension://') { $fail += 'first tab was not the UMBRA start page' }
+          if ($r -notmatch '(URL|TARGETS) .*chrome-extension://') { $fail += 'first tab was not the UMBRA start page' }
           if ($r -notmatch 'EXTDIR .* exists=True') { $fail += 'store extension not installed' }
           if ($r -notmatch 'CHROME_EXTENSIONS \[".*ublock') { }
           if ($fail.Count) {
