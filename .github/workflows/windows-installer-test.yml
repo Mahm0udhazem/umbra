@@ -155,6 +155,20 @@ jobs:
             }
           }
 
+          if (mode === 'dark') {
+            const page = pages[0];
+            await page.goto('https://example.com', { waitUntil: 'domcontentloaded', timeout: 120000 });
+            await sleep(6000);
+            await page.bringToFront().catch(() => {});
+            const info = await page.evaluate(() => ({
+              bg: getComputedStyle(document.body).backgroundColor,
+              filter: getComputedStyle(document.documentElement).filter,
+              text: (document.body ? document.body.innerText : '').slice(0, 120),
+            }));
+            log('DARK ' + JSON.stringify(info));
+            await shot(page, '06-dark-example');
+          }
+
           if (mode === 'verify') {
             const dir = path.join(profile, 'Default', 'Extensions', process.env.STORE_EXT);
             log('EXTDIR ' + dir + ' exists=' + fs.existsSync(dir));
@@ -444,6 +458,12 @@ jobs:
           } else {
             "DEBUGLOG missing at $log" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
           }
+
+      - name: Check forced dark on a plain page
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          node "$env:RUNNER_TEMP\smoke.mjs" dark 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
 
       - name: Install an extension from the Chrome Web Store through the UI
         continue-on-error: true
