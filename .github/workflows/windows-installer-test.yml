@@ -102,6 +102,26 @@ jobs:
           if (!pages.length) { log('PAGES empty, opening one'); pages = [await browser.newPage()]; }
           log('PAGES ' + JSON.stringify(pages.map((p) => p.url())));
 
+          let extId = '';
+          {
+            const nt = browser.targets().find((t) => t.type() === 'page' && /^chrome-extension:\/\/[a-p]{32}\/newtab\.html$/.test(t.url()));
+            if (nt) extId = nt.url().split('/')[2];
+            if (!extId) {
+              for (const cand of browser.targets().filter((t) => t.type() === 'service_worker' && /^chrome-extension:\/\/[a-p]{32}\/background\.js$/.test(t.url()))) {
+                try {
+                  const w0 = await cand.worker();
+                  if (await w0.evaluate(async () => typeof omniboxTarget === 'function')) { extId = cand.url().split('/')[2]; break; }
+                } catch (e) {}
+              }
+            }
+            log('EXTID ' + extId);
+          }
+          async function extWorker() {
+            const t = browser.targets().find((x) => x.type() === 'service_worker' && x.url() === 'chrome-extension://' + extId + '/background.js');
+            if (!t) return null;
+            try { return await t.worker(); } catch (e) { return null; }
+          }
+
           if (mode === 'inspect') {
             const page = pages[0];
             await page.bringToFront().catch(() => {});
@@ -121,6 +141,14 @@ jobs:
               return { welcome: /gets more done|start chromium|welcome/i.test(t), text: t.slice(0, 200) };
             });
             log('WELCOME ' + JSON.stringify(welcome));
+            const swc = browser.targets().find((t) => t.type() === 'service_worker' && /chrome-extension:\/\/[a-p]{32}\/background\.js/.test(t.url()));
+            if (swc) {
+              const wc = await swc.worker();
+              const cmds = await wc.evaluate(async () => (await chrome.commands.getAll()).map((x) => x.name + '=' + (x.shortcut || '(none)')));
+              log('COMMANDS ' + JSON.stringify(cmds));
+            } else {
+              log('COMMANDS no service worker');
+            }
             const wh = await page.evaluateHandle(pick);
             const wel = wh.asElement();
             if (wel) {
@@ -166,14 +194,18 @@ jobs:
             }
             log('BLOCK blocked=' + blocked + ' url=' + page.url());
             await shot(page, '07-block-blocked');
-            const sw = browser.targets().find((t) => t.type() === 'service_worker' && /chrome-extension:\/\/[a-p]{32}\/background\.js/.test(t.url()));
-            if (sw) {
-              const w = await sw.worker();
-              const r = await w.evaluate(async () => {
-                await chrome.storage.local.set({ blockOff: ['doubleclick.net'] });
-                await applyBlockSite('doubleclick.net', true);
-                return true;
-              });
+            const w = await extWorker();
+            if (w) {
+              let r = null;
+              try {
+                r = await w.evaluate(async () => {
+                  await chrome.storage.local.set({ blockOff: ['doubleclick.net'] });
+                  await applyBlockSite('doubleclick.net', true);
+                  return { allowlisted: true, rulesets: await chrome.declarativeNetRequest.getEnabledRulesets() };
+                });
+              } catch (e) {
+                log('BLOCK allowlist-error ' + e.message);
+              }
               log('BLOCK allowlisted=' + JSON.stringify(r));
               try {
                 await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 45000 });
@@ -188,13 +220,11 @@ jobs:
           }
 
           if (mode === 'omni' || mode === 'panel') {
-            const sw = browser.targets().find((t) => t.type() === 'service_worker' && /chrome-extension:\/\/[a-p]{32}\/background\.js/.test(t.url()));
-            if (!sw) {
+            const w = await extWorker();
+            if (!w) {
               log('EXT no service worker target');
             } else {
-              const extId = sw.url().split('/')[2];
               log('EXT id=' + extId);
-              const w = await sw.worker();
               if (mode === 'omni') {
                 const r = await w.evaluate(async () => {
                   const mf = chrome.runtime.getManifest();
@@ -253,6 +283,39 @@ jobs:
                   await shot(meet, '11-panel-meet');
                 }
               }
+            }
+          }
+
+          if (mode === 'voice') {
+            const wv = await extWorker();
+            if (!wv) {
+              log('VOICE no service worker');
+            } else {
+              await wv.evaluate(async () => { await chrome.storage.local.set({ assistantEnabled: true, apiKey: 'probe-not-a-real-key' }); });
+              const pv = await browser.newPage();
+              await pv.goto('chrome-extension://' + extId + '/panel.html', { waitUntil: 'domcontentloaded' });
+              await sleep(2500);
+              await pv.bringToFront();
+              const info = await pv.evaluate(() => {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                const mic = document.getElementById('mic');
+                return { hasSR: !!SR, micDisabled: mic ? mic.disabled : null, micText: mic ? mic.textContent : null };
+              });
+              log('VOICE ' + JSON.stringify(info));
+              const attempt = await pv.evaluate(() => new Promise((resolve) => {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SR) { resolve({ started: false, error: 'no-sr' }); return; }
+                const r = new SR();
+                r.lang = 'en-US';
+                let done = false;
+                const fin = (o) => { if (!done) { done = true; resolve(o); } };
+                r.onerror = (e) => fin({ started: true, error: e.error || 'error' });
+                r.onresult = () => fin({ started: true, error: null, result: true });
+                try { r.start(); } catch (e) { fin({ started: false, error: 'throw ' + e.message }); return; }
+                setTimeout(() => fin({ started: true, error: 'timeout' }), 12000);
+              }));
+              log('VOICE attempt ' + JSON.stringify(attempt));
+              await shot(pv, '12-voice-panel');
             }
           }
 
@@ -546,6 +609,8 @@ jobs:
             '--remote-allow-origins=*',
             '--window-size=1440,900',
             '--window-position=0,0',
+            '--use-fake-device-for-media-stream',
+            '--use-fake-ui-for-media-stream',
             '--enable-logging'
           )
           Start-Process -FilePath (Join-Path $dir 'chrome.exe') -ArgumentList $cargs
@@ -568,11 +633,19 @@ jobs:
           $rules = Join-Path $ext 'rules\block.json'
           if (Test-Path $rules) {
             $doc = Get-Content $rules -Raw | ConvertFrom-Json
+            $all = @($doc)
             $domains = 0
-            foreach ($r in $doc.rules) { $domains += $r.condition.requestDomains.Count }
-            "RULESET name=$($doc.name) rules=$($doc.rules.Count) domains=$domains bytes=$((Get-Item $rules).Length)" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+            foreach ($r in $all) { $domains += @($r.condition.requestDomains).Count }
+            "RULESET rules=$($all.Count) domains=$domains bytes=$((Get-Item $rules).Length)" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
           } else {
             "RULESET missing at $rules" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          }
+          $meta = Join-Path $ext 'rules\block-meta.json'
+          if (Test-Path $meta) {
+            $m2 = Get-Content $meta -Raw | ConvertFrom-Json
+            "RULESETMETA date=$($m2.date) hosts=$($m2.hosts) rules=$($m2.rules) source=$($m2.source)" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          } else {
+            "RULESETMETA missing at $meta" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
           }
           $mf = Join-Path $ext 'manifest.json'
           if (Test-Path $mf) {
@@ -592,6 +665,12 @@ jobs:
         run: |
           node "$env:RUNNER_TEMP\smoke.mjs" omni 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
           node "$env:RUNNER_TEMP\smoke.mjs" panel 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+
+      - name: Check the assistant shortcut and the voice button
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          node "$env:RUNNER_TEMP\smoke.mjs" voice 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
 
       - name: Check forced dark on a plain page
         continue-on-error: true
