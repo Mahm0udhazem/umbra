@@ -390,6 +390,9 @@ jobs:
             'f2-ntpfooter' = @('--disable-features=NtpFooter')
             'f3-ntpfooterbadging' = @('--disable-features=NtpFooterBadgingPolicies')
             'f4-news-tabpagefooter-and-ntpfooter' = @('--disable-features=NewTabPageFooter,NtpFooter')
+            'k-vertical-tabs' = @('--enable-features=VerticalTabs')
+            'l-vertical-tabs-launch' = @('--enable-features=VerticalTabs,VerticalTabsLaunch')
+            'm-side-panel-align-right' = @('--enable-features=VerticalTabs,SidePanelAlignRight')
           }
           foreach ($k in $variants.Keys) {
             Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
