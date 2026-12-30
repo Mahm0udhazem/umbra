@@ -7,6 +7,7 @@ Written so someone can pick this up cold. Everything below was tested unless it 
 - Repository: https://github.com/Mahm0udhazem/umbra (public, MIT, default branch `main`)
 - Site: https://mahm0udhazem.is-a.dev/umbra/ (canonical; `https://mahm0udhazem.github.io/umbra/` 301-redirects to it)
 - Releases: https://github.com/Mahm0udhazem/umbra/releases
+  - `v0.3.0` - "UMBRA 0.3.0 preview - Chromium package", the current one: carries `Umbra-Setup-0.3.0.exe`, 328,015,396 bytes (313 MB), plus `SHA256SUMS.txt`. Built by CI on a Windows runner from the repository at tag `v0.3.0`. The site's download button points straight at this asset, so a click starts the file with no GitHub page in between.
   - `v0.2.0` - "UMBRA 0.2.0 preview - Chromium package": carries `Umbra-Setup-0.1.0.exe`, 327,496,499 bytes, SHA-256 `4be3e9a9dc2e9dc6cd0593b5db5dd3629e510a9b17f8474ac146176225842233`. Chromium 162.0.8247.0 (revision 1783515) wrapped with our extension, theme and installer.
   - `v0.1.0` - the Electron build: `Umbra-0.1.0-win-x64.zip`, 194 MB, SHA-256 `8ad9ed9c56a339ac59732b19f56aa5e7a605ebd0a3dc2f619e6e6ab8dc5bfd7f`.
 - Issue #1 records the open product gaps in the user's words.
@@ -135,3 +136,19 @@ What an on-device layer needs, in the order it would be built:
 5. An honest fallback while none of that exists: the button must not pretend. If the recogniser is missing or errors, the panel should say what failed rather than looking like it listened.
 
 Electron build has a whisper model already (`main.js`), but it does not ship in the installer and cannot be reused in the extension as it stands.
+
+## The site, as of 31 December 2026
+
+`site/` is one English page, no language switch, no framework, one stylesheet and a small inline script. It says what the 0.3.0 build actually does and lists the gaps in the same breath (sync needs his token, voice does not transcribe, no frame glow animation, the AI Mode hint needs a compiled build, bookmarks by hand, unsigned). Every screenshot on it is a fresh capture from the current build, taken from the CI evidence branch `ci/windows-smoke` at `docs/test-run/`, and every one sits in the same 16:10 frame so the page reads evenly.
+
+Motion: the mark breathes and glows, sections reveal on scroll through an IntersectionObserver, cards and screenshots lift and ease in, the preset swatches change the page accent with a transition, and `prefers-reduced-motion` turns all of it off. The reveal styles only apply when the `js` class is on `<html>`, so a browser without the script still shows everything.
+
+Icons: `scripts/site-icons.py` reads `site/assets/logo.png` and writes `favicon.ico` (16/32/48), `icon-32.png`, `icon-180.png`, `icon-512.png` and `icon-512-maskable.png`, keying the black plate out by luminance so the mark sits on any tab colour. All of them serve 200 from the live site and the page links them.
+
+One thing the host will not do: serve the web manifest. `site/assets/manifest.json` is committed and correct, but every `.json` and `.webmanifest` path on the site answers `301` to a trailing-slash `404`, while images, CSS and HTML beside it answer 200. A non-existent `.json` answers a plain 404, so the file is deployed and the host is refusing to hand it over. The link was removed rather than left broken. If it matters later, the options are a different host for that one file or serving it from a path the host passes through; do not spend long on it.
+
+## Linux: planned, not started
+
+Same shape as Windows, different runner. A job on `ubuntu-latest` fetches Google's official Linux Chromium snapshot (`Linux_x64/<rev>/chrome-linux.zip`), prunes the test binaries, and assembles `chrome-linux` + `ext/` + `ext-theme/` + `profile-seed/`. The artifact is a `.tar.gz` with an `install.sh`, not an AppImage: AppImage means `appimagetool` and a wrapper around a 300 MB tree, and a tarball with a script is easier to read, patch and debug. `install.sh` puts the program in `~/.local/opt/umbra`, writes an `umbra` launcher into `~/.local/bin` and a `.desktop` entry, and the launcher carries the same flags as the Windows one, including the profile seed so the first window is the start page. The smoke test runs under `xvfb` with `--remote-debugging-port`, asserts the first tab is `chrome-extension://<id>/newtab.html` titled UMBRA, reads `vertical_tabs.enabled` out of the seeded profile, and screenshots the window so the rail is visible.
+
+What does not carry over: no code signing, no installer or uninstaller in a package manager, the window icon comes from the `.desktop` file rather than the binary, and the AI Mode hint in the address bar stays, because that needs a compiled Chromium on Linux too.
