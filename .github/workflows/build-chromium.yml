@@ -71,11 +71,37 @@ jobs:
           # shows that page instead of us covering it afterwards.
           New-Item -ItemType Directory -Force 'chromium/Umbra/profile-seed/Default' | Out-Null
           Set-Content -Path 'chromium/Umbra/profile-seed/Local State' -Value '{"first_run_finished":true}' -Encoding utf8 -NoNewline
-          Set-Content -Path 'chromium/Umbra/profile-seed/Default/Preferences' -Value '{"browser":{"has_seen_welcome_page":true}}' -Encoding utf8 -NoNewline
+          Set-Content -Path 'chromium/Umbra/profile-seed/Default/Preferences' -Value '{"browser":{"has_seen_welcome_page":true},"profile":{"exit_type":"Normal","exited_cleanly":true}}' -Encoding utf8 -NoNewline
           Copy-Item chromium/Update-Umbra.ps1 chromium/Umbra/Update-Umbra.ps1 -Force
           $ver = (Get-Item chromium/Umbra/chrome.exe).VersionInfo.ProductVersion
           "rev=$env:CHROMIUM_REV`nchromium=$ver`nbuilt=$env:GITHUB_SHA" | Set-Content chromium/Umbra/version.txt -Encoding UTF8
           Get-ChildItem chromium/Umbra | Measure-Object | Select-Object -ExpandProperty Count
+
+      - name: Blank the AI Mode hint in the omnibox at the resource level
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # The omnibox placeholder is a localized resource string, not a feature, so
+          # no --disable-features switch reaches it. Replace it in place, same length,
+          # so every offset in the data pack stays valid.
+          $needle = 'Press tab then enter to ask AI Mode'
+          $blank = ' ' * $needle.Length
+          $total = 0
+          foreach ($pak in Get-ChildItem 'chromium/Umbra' -Recurse -Filter '*.pak') {
+            $bytes = [System.IO.File]::ReadAllBytes($pak.FullName)
+            if ($bytes.Length % 2 -ne 0) { continue }
+            $text = [System.Text.Encoding]::Unicode.GetString($bytes)
+            if (-not $text.Contains($needle)) { continue }
+            $count = ([regex]::Matches($text, [regex]::Escape($needle))).Count
+            $patched = $text.Replace($needle, $blank)
+            $out = [System.Text.Encoding]::Unicode.GetBytes($patched)
+            if ($out.Length -ne $bytes.Length) { "PAK skipped $($pak.Name): length would change"; continue }
+            [System.IO.File]::WriteAllBytes($pak.FullName, $out)
+            $total += $count
+            "PAK patched $($pak.Name) occurrences=$count"
+          }
+          "PAK total replaced: $total"
+          if ($total -eq 0) { Write-Warning 'the AI Mode hint string was not found in any shipped pak' }
 
       - name: Install NSIS
         run: choco install nsis -y --no-progress
