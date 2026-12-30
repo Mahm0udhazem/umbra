@@ -293,6 +293,33 @@ async function gistCreate(cfg) {
   return gist.id;
 }
 
+// A pasted token is checked with one call before it is stored, so the first
+// attempt cannot half work: the call is the gists list, which fails for a bad
+// token and for a token without the gist scope, and says which one it was.
+async function syncCheckToken(token) {
+  const t = String(token || '').trim();
+  if (!t) return { ok: false, error: 'empty' };
+  try {
+    const res = await fetch('https://api.github.com/gists?per_page=1', { headers: syncHeaders(t) });
+    if (res.ok) {
+      let login = '';
+      try {
+        const who = await fetch('https://api.github.com/user', { headers: syncHeaders(t) });
+        if (who.ok) {
+          const u = await who.json();
+          login = u.login || '';
+        }
+      } catch (e) {}
+      return { ok: true, login: login };
+    }
+    if (res.status === 401) return { ok: false, error: 'bad' };
+    if (res.status === 403 || res.status === 404) return { ok: false, error: 'scope' };
+    return { ok: false, error: 'http ' + res.status };
+  } catch (e) {
+    return { ok: false, error: 'net' };
+  }
+}
+
 let syncing = false;
 let pushTimer = null;
 
@@ -425,6 +452,16 @@ chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
       if (msg.action === 'status') {
         const cfg = await syncConfig();
         reply({ ok: true, hasToken: Boolean(cfg.token), gistId: cfg.gistId, lastAt: cfg.lastAt, items: Object.keys(cfg.doc.items).length });
+        return;
+      }
+      if (msg.action === 'token') {
+        const r = await syncCheckToken(msg.token);
+        if (r.ok) {
+          await chrome.storage.local.set({ syncToken: String(msg.token).trim() });
+          reply({ ok: true, login: r.login });
+        } else {
+          reply({ ok: false, error: r.error });
+        }
         return;
       }
       if (msg.action === 'now') {
