@@ -1,20 +1,53 @@
 {
-  "manifest_version": 3,
-  "name": "UMBRA",
-  "version": "0.1.0",
-  "description": "UMBRA's start page, assistant, call buttons and theme presets.",
-  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
-  "chrome_url_overrides": { "newtab": "newtab.html" },
-  "action": { "default_title": "UMBRA assistant", "default_popup": "panel.html" },
-  "side_panel": { "default_path": "panel.html" },
-  "background": { "service_worker": "background.js" },
-  "options_page": "options.html",
-  "permissions": ["storage", "tabs", "sidePanel", "scripting", "activeTab"],
-  "host_permissions": ["<all_urls>"],
-  "commands": {
-    "open-assistant": {
-      "suggested_key": { "default": "Ctrl+Shift+A" },
-      "description": "Open the UMBRA assistant"
-    }
+ "manifest_version": 3,
+ "name": "UMBRA",
+ "version": "0.1.0",
+ "description": "UMBRA's start page, assistant, call buttons and theme presets.",
+ "icons": {
+  "16": "icon16.png",
+  "48": "icon48.png",
+  "128": "icon128.png"
+ },
+ "chrome_url_overrides": {
+  "newtab": "newtab.html"
+ },
+ "action": {
+  "default_title": "UMBRA assistant",
+  "default_popup": "panel.html"
+ },
+ "side_panel": {
+  "default_path": "panel.html"
+ },
+ "background": {
+  "service_worker": "background.js"
+ },
+ "options_page": "options.html",
+ "permissions": [
+  "storage",
+  "tabs",
+  "sidePanel",
+  "scripting",
+  "activeTab",
+  "declarativeNetRequest"
+ ],
+ "host_permissions": [
+  "<all_urls>"
+ ],
+ "commands": {
+  "open-assistant": {
+   "suggested_key": {
+    "default": "Ctrl+Shift+A"
+   },
+   "description": "Open the UMBRA assistant"
   }
+ },
+ "declarative_net_request": {
+  "rule_resources": [
+   {
+    "id": "umbra_block",
+    "enabled": true,
+    "path": "rules/block.json"
+   }
+  ]
+ }
 }
