@@ -131,13 +131,17 @@ async function pageIsLight(tabId) {
       target: { tabId: tabId },
       func: function () {
         function lum(c) {
-          const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || '');
+          const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c || '');
           if (!m) return null;
+          // Fully transparent is not black: it means the page has no background of
+          // its own, which in practice means the white canvas.
+          if (m[4] !== undefined && Number(m[4]) === 0) return null;
           return (0.2126 * Number(m[1]) + 0.7152 * Number(m[2]) + 0.0722 * Number(m[3])) / 255;
         }
         const body = document.body ? getComputedStyle(document.body).backgroundColor : '';
         const html = getComputedStyle(document.documentElement).backgroundColor;
-        const l = lum(body) === null ? lum(html) : lum(body);
+        const lb = lum(body);
+        const l = lb !== null ? lb : lum(html);
         if (l === null) return true;
         return l > 0.55;
       },
