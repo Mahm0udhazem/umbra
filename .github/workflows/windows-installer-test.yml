@@ -370,6 +370,32 @@ jobs:
           Start-Sleep -Seconds 4
           "LAUNCH stopped"
 
+      - name: Try the Chromium feature flags one at a time
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\UMBRA'
+          $prof = Join-Path $env:LOCALAPPDATA 'UMBRA\profile'
+          $base = @('--no-first-run', '--no-default-browser-check', "--load-extension=$dir\ext,$dir\ext-theme", "--user-data-dir=$prof", '--window-size=1024,700', '--window-position=0,0')
+          $variants = [ordered]@{
+            'a-baseline' = @()
+            'b-customize-side-panel' = @('--disable-features=CustomizeChromeSidePanel')
+            'c-customize-chrome' = @('--disable-features=CustomizeChrome')
+            'd-ai-mode' = @('--disable-features=AiMode,ShowAiModeActionOnNtp,ShowAiModeActionOnNonNtp,NtpRealboxDynamicAiModeButton,NewTabPageAiMode')
+            'e-all' = @('--disable-features=CustomizeChromeSidePanel,CustomizeChrome,AiMode,ShowAiModeActionOnNtp,ShowAiModeActionOnNonNtp,NtpRealboxDynamicAiModeButton,NewTabPageAiMode')
+          }
+          foreach ($k in $variants.Keys) {
+            Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 3
+            Start-Process -FilePath (Join-Path $dir 'chrome.exe') -ArgumentList ($base + $variants[$k])
+            Start-Sleep -Seconds 20
+            & "$env:RUNNER_TEMP\win.ps1" -Action shot -Out "$env:SHOTS\flags-$k.png" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+            "FLAGS $k tried: $($variants[$k] -join ' ')" | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+          }
+          Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+
       - name: Launch again with a debugging port and inspect the first tab
         shell: pwsh
         run: |
