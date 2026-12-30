@@ -227,6 +227,130 @@ chrome.tabs.onUpdated.addListener(function (tabId, info, tab) {
   if (info && info.status === 'complete' && tab && tab.url) applyCosmetic(tabId, tab.url);
 });
 
+// ---- Sync (a private gist the user owns) ---------------------------------
+// The store is a private gist. A classic token with the gist scope is kept in
+// this profile only. Per item last-writer-wins on a timestamp, a manual sync
+// pulls what is newer, and a change pushes on its own. Nothing polls.
+// The API key and everything about the assistant stay out of the gist.
+const SYNC_FILE = 'umbra-sync.json';
+const SYNC_KEYS = ['preset', 'darkEnabled', 'darkOff', 'blockOff'];
+
+async function syncConfig() {
+  const s = await chrome.storage.local.get(['syncToken', 'syncGistId', 'syncDoc', 'syncLastAt']);
+  const doc = s.syncDoc && typeof s.syncDoc === 'object' && s.syncDoc.items ? s.syncDoc : { items: {} };
+  return { token: s.syncToken || '', gistId: s.syncGistId || '', doc: doc, lastAt: s.syncLastAt || 0 };
+}
+
+function syncHeaders(token) {
+  return {
+    Authorization: 'token ' + token,
+    Accept: 'application/vnd.github+json',
+    'Content-Type': 'application/json',
+  };
+}
+
+async function gistRead(cfg) {
+  const res = await fetch('https://api.github.com/gists/' + cfg.gistId, { headers: syncHeaders(cfg.token) });
+  if (!res.ok) throw new Error('http ' + res.status);
+  const gist = await res.json();
+  const file = gist.files ? gist.files[SYNC_FILE] : null;
+  if (!file || !file.content) return { items: {} };
+  try {
+    const parsed = JSON.parse(file.content);
+    return parsed && parsed.items ? parsed : { items: {} };
+  } catch (e) {
+    throw new Error('badfile');
+  }
+}
+
+async function gistWrite(cfg, doc) {
+  const body = { files: {} };
+  body.files[SYNC_FILE] = { content: JSON.stringify(doc, null, 1) };
+  const res = await fetch('https://api.github.com/gists/' + cfg.gistId, {
+    method: 'PATCH',
+    headers: syncHeaders(cfg.token),
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error('http ' + res.status);
+  return true;
+}
+
+async function gistCreate(cfg) {
+  const body = {
+    description: 'UMBRA sync',
+    public: false,
+    files: {},
+  };
+  body.files[SYNC_FILE] = { content: JSON.stringify(cfg.doc, null, 1) };
+  const res = await fetch('https://api.github.com/gists', {
+    method: 'POST',
+    headers: syncHeaders(cfg.token),
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error('http ' + res.status);
+  const gist = await res.json();
+  await chrome.storage.local.set({ syncGistId: gist.id, syncLastAt: Date.now() });
+  return gist.id;
+}
+
+let syncing = false;
+let pushTimer = null;
+
+async function syncNow() {
+  const cfg = await syncConfig();
+  if (!cfg.token) return { ok: false, error: 'notoken' };
+  if (!cfg.gistId) return { ok: false, error: 'nogist' };
+  syncing = true;
+  try {
+    const remote = await gistRead(cfg);
+    const stored = await chrome.storage.local.get(SYNC_KEYS);
+    const merged = { items: Object.assign({}, remote.items) };
+    const patch = {};
+    let pulled = 0;
+    for (const k of SYNC_KEYS) {
+      const l = cfg.doc.items[k] || { v: stored[k], t: 0 };
+      const r = remote.items[k];
+      const win = r && (r.t || 0) > (l.t || 0) ? r : l;
+      merged.items[k] = win;
+      if (win === r && JSON.stringify(stored[k]) !== JSON.stringify(r.v)) {
+        patch[k] = r.v;
+        pulled++;
+      }
+    }
+    if (Object.keys(patch).length) await chrome.storage.local.set(patch);
+    await chrome.storage.local.set({ syncDoc: merged, syncLastAt: Date.now() });
+    await gistWrite(cfg, merged);
+    return { ok: true, pulled: pulled, pushed: Object.keys(patch).length ? 0 : 1 };
+  } catch (e) {
+    return { ok: false, error: String(e && e.message ? e.message : e) };
+  } finally {
+    syncing = false;
+  }
+}
+
+async function pushDoc() {
+  const cfg = await syncConfig();
+  if (!cfg.token || !cfg.gistId) return;
+  try {
+    await gistWrite(cfg, cfg.doc);
+    await chrome.storage.local.set({ syncLastAt: Date.now() });
+  } catch (e) {}
+}
+
+chrome.storage.onChanged.addListener(function (changes, area) {
+  if (area !== 'local' || syncing) return;
+  const keys = SYNC_KEYS.filter(function (k) { return changes[k]; });
+  if (!keys.length) return;
+  (async function () {
+    const cfg = await syncConfig();
+    for (const k of keys) cfg.doc.items[k] = { v: changes[k].newValue, t: Date.now() };
+    await chrome.storage.local.set({ syncDoc: cfg.doc });
+    if (!cfg.token || !cfg.gistId) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(function () { pushDoc(); }, 3000);
+  })();
+});
+
 chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
   (async function () {
     if (msg.type === 'ask') {
@@ -295,6 +419,33 @@ chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
       else if (msg.cmd === 'back' && t) await chrome.tabs.goBack(t.id).catch(function () {});
       else if (msg.cmd === 'forward' && t) await chrome.tabs.goForward(t.id).catch(function () {});
       reply({ ok: true });
+      return;
+    }
+    if (msg.type === 'sync') {
+      if (msg.action === 'status') {
+        const cfg = await syncConfig();
+        reply({ ok: true, hasToken: Boolean(cfg.token), gistId: cfg.gistId, lastAt: cfg.lastAt, items: Object.keys(cfg.doc.items).length });
+        return;
+      }
+      if (msg.action === 'now') {
+        reply(await syncNow());
+        return;
+      }
+      if (msg.action === 'create') {
+        const cfg = await syncConfig();
+        if (!cfg.token) {
+          reply({ ok: false, error: 'notoken' });
+          return;
+        }
+        try {
+          const id = await gistCreate(cfg);
+          reply({ ok: true, gistId: id });
+        } catch (e) {
+          reply({ ok: false, error: String(e && e.message ? e.message : e) });
+        }
+        return;
+      }
+      reply({ ok: false, error: 'unknown' });
       return;
     }
     reply({ ok: false, error: 'unknown' });
