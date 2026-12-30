@@ -386,10 +386,10 @@ jobs:
           $base = @('--no-first-run', '--no-default-browser-check', "--load-extension=$dir\ext,$dir\ext-theme", "--user-data-dir=$prof", '--window-size=1024,700', '--window-position=0,0')
           $variants = [ordered]@{
             'a-baseline' = @()
-            'b-customize-side-panel' = @('--disable-features=CustomizeChromeSidePanel')
-            'c-customize-chrome' = @('--disable-features=CustomizeChrome')
-            'd-ai-mode' = @('--disable-features=AiMode,ShowAiModeActionOnNtp,ShowAiModeActionOnNonNtp,NtpRealboxDynamicAiModeButton,NewTabPageAiMode')
-            'e-all' = @('--disable-features=CustomizeChromeSidePanel,CustomizeChrome,AiMode,ShowAiModeActionOnNtp,ShowAiModeActionOnNonNtp,NtpRealboxDynamicAiModeButton,NewTabPageAiMode')
+            'f-ntp-footer' = @('--disable-features=NewTabPageFooter,NtpFooter,NtpFooterBadgingPolicies')
+            'g-aim-eligibility' = @('--disable-features=AimEligibilityComponentExtension')
+            'h-aim-entrypoint' = @('--disable-features=Aim3pEntrypoint,AimEligibilityComponentExtension,OmniboxAimPopupRequireEligibility')
+            'i-everything' = @('--disable-features=NewTabPageFooter,NtpFooter,NtpFooterBadgingPolicies,Aim3pEntrypoint,AimEligibilityComponentExtension,OmniboxAimPopupRequireEligibility,CustomizeChromeSidePanel,CustomizeChrome')
           }
           foreach ($k in $variants.Keys) {
             Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
