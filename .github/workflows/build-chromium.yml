@@ -100,10 +100,17 @@ jobs:
             $id++
             $i += 1000
           }
-          $doc = [ordered]@{ name = "UMBRA block $stamp"; version = '1.0'; rules = @($rules) }
-          $doc | ConvertTo-Json -Depth 8 -Compress | Set-Content 'chromium/Umbra/ext/rules/block.json' -Encoding utf8 -NoNewline
+          # Chrome wants a static ruleset file to be a bare JSON list of rules. An
+          # object wrapper is rejected with "Rules file must contain a list", which
+          # takes the whole extension down with it, so the date and the source of
+          # the list go into a second file the panel reads.
+          $utf8 = New-Object System.Text.UTF8Encoding($false)
+          $json = ConvertTo-Json -InputObject @($rules) -Depth 8 -Compress
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'chromium/Umbra/ext/rules/block.json'), $json, $utf8)
+          $meta = [ordered]@{ source = $sourceUrl; date = $stamp; hosts = $hosts.Count; rules = $rules.Count }
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'chromium/Umbra/ext/rules/block-meta.json'), ($meta | ConvertTo-Json -Compress), $utf8)
           Copy-Item data/cosmetic.txt 'chromium/Umbra/ext/rules/cosmetic.txt' -Force
-          "BLOCKER hosts=$($hosts.Count) rules=$($rules.Count)"
+          "BLOCKER hosts=$($hosts.Count) rules=$($rules.Count) date=$stamp"
 
           Copy-Item chromium/master_preferences chromium/Umbra/master_preferences -Force
           # A plain Chromium build shows its own welcome page on a profile that has
