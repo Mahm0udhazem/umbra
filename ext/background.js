@@ -119,6 +119,19 @@ async function darkSettings() {
   };
 }
 
+// The panel can be opened as its own tab or in the side panel, where the active
+// tab is the panel itself. In that case fall back to the last real page in the
+// window, so the switches still describe the site the user is looking at.
+async function targetTab() {
+  const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+  const t = tabs[0];
+  if (t && /^https?:/i.test(t.url || '')) return t;
+  const all = await chrome.tabs.query({ currentWindow: true });
+  const pages = all.filter(function (x) { return /^https?:/i.test(x.url || ''); });
+  pages.sort(function (a, b) { return (b.lastAccessed || 0) - (a.lastAccessed || 0); });
+  return pages[0] || t || null;
+}
+
 function hostOf(url) {
   try {
     return new URL(url).hostname.replace(/^www\./, '');
@@ -222,8 +235,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
       return;
     }
     if (msg.type === 'block') {
-      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-      const t = tabs[0];
+      const t = await targetTab();
       const s = await blockState();
       if (msg.action === 'toggle-site') {
         const host = t && t.url ? hostOf(t.url) : '';
@@ -243,8 +255,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
       return;
     }
     if (msg.type === 'dark') {
-      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-      const t = tabs[0];
+      const t = await targetTab();
       const s = await darkSettings();
       if (msg.action === 'toggle-site') {
         const host = t && t.url ? hostOf(t.url) : '';
@@ -277,8 +288,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
       return;
     }
     if (msg.type === 'command') {
-      const tab = await chrome.tabs.query({ active: true, currentWindow: true });
-      const t = tab[0];
+      const t = await targetTab();
       if (msg.cmd === 'new') await chrome.tabs.create({});
       else if (msg.cmd === 'close' && t) await chrome.tabs.remove(t.id);
       else if (msg.cmd === 'reload' && t) await chrome.tabs.reload(t.id);
@@ -291,3 +301,57 @@ chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
   })();
   return true;
 });
+
+// ---- Omnibox -------------------------------------------------------------
+// One keyword, "umbra", with the call shortcuts as sub-commands: "wa <text>"
+// opens WhatsApp with the text ready to send, "meet", "teams" and "dc" open the
+// call pages, and anything else goes to the search engine.
+const SEARCH_URL = 'https://www.google.com/search?q=';
+
+function openFromOmnibox(url, disposition) {
+  if (disposition === 'currentTab') return chrome.tabs.update({ url: url });
+  if (disposition === 'newBackgroundTab') return chrome.tabs.create({ url: url, active: false });
+  return chrome.tabs.create({ url: url });
+}
+
+function omniboxTarget(text) {
+  const raw = (text || '').trim();
+  const lower = raw.toLowerCase();
+  const sp = lower.indexOf(' ');
+  const head = sp === -1 ? lower : lower.slice(0, sp);
+  const rest = sp === -1 ? '' : raw.slice(sp + 1).trim();
+  if (head === 'wa') {
+    return { url: rest ? 'https://web.whatsapp.com/send?text=' + encodeURIComponent(rest) : CALLS.wa, what: rest ? 'WhatsApp message' : 'WhatsApp' };
+  }
+  if (head === 'meet' || head === 'teams' || head === 'dc') {
+    return { url: CALLS[head], what: head === 'meet' ? 'Google Meet' : head === 'teams' ? 'Microsoft Teams' : 'Discord' };
+  }
+  if (!raw) return null;
+  return { url: SEARCH_URL + encodeURIComponent(raw), what: 'search' };
+}
+
+if (chrome.omnibox) {
+  chrome.omnibox.setDefaultSuggestion({
+    description: 'UMBRA: wa <text>, meet, teams, dc, or type a search',
+  });
+  chrome.omnibox.onInputChanged.addListener(function (text, suggest) {
+    const t = (text || '').trim().toLowerCase();
+    const out = [];
+    if (!t) {
+      out.push({ content: 'wa ', description: 'WhatsApp: wa <text> sends it ready to go' });
+      out.push({ content: 'meet', description: 'Open Google Meet' });
+      out.push({ content: 'teams', description: 'Open Microsoft Teams' });
+      out.push({ content: 'dc', description: 'Open Discord' });
+    } else if (t === 'wa' || t.indexOf('wa ') === 0) {
+      out.push({ content: text, description: 'Send on WhatsApp: ' + (text.slice(2).trim() || '(open WhatsApp)') });
+    } else {
+      out.push({ content: text, description: 'Search for: ' + text });
+      out.push({ content: 'wa ' + text, description: 'Send on WhatsApp: ' + text });
+    }
+    suggest(out);
+  });
+  chrome.omnibox.onInputEntered.addListener(function (text, disposition) {
+    const target = omniboxTarget(text);
+    if (target) openFromOmnibox(target.url, disposition);
+  });
+}
