@@ -1,0 +1,48 @@
+UMBRA Linux smoke test 2026-12-30T22:07:44Z
+
+tarball  Umbra-Linux-0.3.0-x64.tar.gz, 204M, sha256 9ab15fe11914c45425133397f1ff092d062220b5effd8faa2f041dd08cdcbba9
+unpacked 564M at umbra-0.3.0
+
+== install
+PASS  install.sh exits 0
+PASS  command installed: ~/.local/bin/umbra
+PASS  menu entry installed
+PASS  menu entry Exec points at the installed command
+PASS  menu entry names the icon
+PASS  icon installed (256)
+PASS  icon installed (512)
+PASS  browser files under ~/.local/opt/umbra
+
+== launch under Xvfb
+browser log: 33 lines
+sandbox: namespace sandbox (no --no-sandbox needed)
+
+== first window
+PASS  the browser answered on the debugging port
+      targets: 1 page(s), 1 service worker(s)
+      page: 'UMBRA'  chrome://newtab/
+      worker: chrome-extension://gdklmmcmkjljgaecldacnncnaldidbbi/background.js
+PASS  the first window is the UMBRA start page (title "UMBRA")
+PASS  first tab is the new tab slot (chrome://newtab/)
+PASS  no Chromium welcome page or stock new tab is open
+PASS  our extension is registered in the profile (gdklmmcmkjljgaecldacnncnaldidbbi)
+PASS  its service worker is running, so Chromium accepted it
+PASS  our frame theme is registered (ceajdhhkcllabenbghcmaiidcaealncm)
+PASS  the frame theme is the one Chromium applied
+
+== profile seed
+PASS  profile created at ~/.local/share/umbra/profile
+PASS  first_run_finished is seeded, so Chromium's first-run flow is skipped
+PASS  vertical tabs seeded (vertical_tabs.enabled=true)
+
+== screenshot
+PASS  screenshot captured, 120K (1440x900)
+
+== uninstall
+PASS  umbra-uninstall exits 0
+PASS  program directory removed
+PASS  command removed
+PASS  menu entry removed
+PASS  profile kept, as the uninstaller promises
+
+RESULT: all checks passed

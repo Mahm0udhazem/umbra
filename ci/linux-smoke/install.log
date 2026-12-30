@@ -1,0 +1,15 @@
+Installing UMBRA into /home/runner/work/_temp/smoke/home/.local
+
+UMBRA is installed.
+
+  Start it:      /home/runner/work/_temp/smoke/home/.local/bin/umbra
+  Menu entry:    UMBRA (in the internet category)
+  Profile:       /home/runner/work/_temp/smoke/home/.local/share/umbra/profile
+  Remove it:     /home/runner/work/_temp/smoke/home/.local/bin/umbra-uninstall          (keeps the profile)
+                 /home/runner/work/_temp/smoke/home/.local/bin/umbra-uninstall --purge  (deletes it too)
+
+If /home/runner/work/_temp/smoke/home/.local/bin is not on your PATH, add it: export PATH="$HOME/.local/bin:$PATH"
+
+Make it the default browser: xdg-settings set default-web-browser umbra.desktop
+UMBRA removed from /home/runner/work/_temp/smoke/home/.local.
+Profile kept: /home/runner/work/_temp/smoke/home/.local/share/umbra/profile (delete it with --purge, or by hand)
