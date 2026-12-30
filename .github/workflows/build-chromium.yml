@@ -53,6 +53,9 @@ jobs:
       - name: Brand chrome.exe with UMBRA metadata
         run: node scripts/brand-exe.mjs stage/chrome-win/chrome.exe assets/icon.ico 0.1.0
 
+      - name: Brand chrome.dll too, where the window and taskbar icon actually come from
+        run: node scripts/brand-exe.mjs stage/chrome-win/chrome.dll assets/icon.ico 0.1.0
+
       - name: Assemble the package
         shell: pwsh
         run: |
