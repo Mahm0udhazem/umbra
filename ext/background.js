@@ -192,7 +192,11 @@ chrome.tabs.onUpdated.addListener(function (tabId, info, tab) {
 // rules/block.json and shipped inside the extension. This part only adds the
 // per-site exception: an allowAllRequests rule for the current host, which wins
 // over the block rules because its priority is higher.
-const ALLOW_RULE_ID = 1;
+// Two rules, because one is not enough: allowAllRequests only covers requests
+// made *inside* a matching document, so the navigation to the site itself still
+// has to be allowed by an allow rule. With only allowAllRequests the switch
+// looked on and the site stayed blocked.
+const ALLOW_RULE_IDS = [1, 2];
 
 async function blockState() {
   const s = await chrome.storage.local.get(['blockOff']);
@@ -201,9 +205,12 @@ async function blockState() {
 
 async function applyBlockSite(host, allowed) {
   const add = allowed && host
-    ? [{ id: ALLOW_RULE_ID, priority: 100, action: { type: 'allowAllRequests' }, condition: { requestDomains: [host], resourceTypes: ['main_frame'] } }]
+    ? [
+        { id: 1, priority: 100, action: { type: 'allow' }, condition: { requestDomains: [host], resourceTypes: ['main_frame'] } },
+        { id: 2, priority: 100, action: { type: 'allowAllRequests' }, condition: { requestDomains: [host], resourceTypes: ['main_frame', 'sub_frame'] } },
+      ]
     : [];
-  await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [ALLOW_RULE_ID], addRules: add });
+  await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: ALLOW_RULE_IDS, addRules: add });
 }
 
 async function applyCosmetic(tabId, url) {
