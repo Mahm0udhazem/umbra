@@ -85,10 +85,17 @@ jobs:
             "BLOCKER fetch failed ($($_.Exception.Message)), using the committed list"
           }
           New-Item -ItemType Directory -Force 'chromium/Umbra/ext/rules' | Out-Null
+          # A hosts line is "<ip> <name>", so the name is the last field. Reading the
+          # first field instead yields "0.0.0.0" for every line, which the filter then
+          # drops, and the build ships an empty ruleset that looks fine.
           $hosts = Get-Content data/blocklist.txt |
             Where-Object { $_ -and -not $_.TrimStart().StartsWith('#') } |
-            ForEach-Object { ($_.Trim() -split '\s+')[0] -replace '^0\.0\.0\.0\.', '' } |
-            Where-Object { $_ } | Sort-Object -Unique
+            ForEach-Object { ($_.Trim() -split '\s+')[-1] } |
+            Where-Object { $_ -and $_ -match '\.' -and $_ -notmatch '^(localhost|localhost\.localdomain|local|broadcasthost|ip6-allnodes|ip6-allrouters|ip6-localhost|ip6-loopback)$' } |
+            Sort-Object -Unique
+          if ($hosts.Count -lt 1000) {
+            throw "The blocklist came out with $($hosts.Count) hosts, which cannot be right; refusing to ship an empty blocker"
+          }
           $rules = New-Object System.Collections.ArrayList
           $id = 1
           $i = 0
