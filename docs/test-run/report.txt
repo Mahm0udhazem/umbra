@@ -1,0 +1,199 @@
+BUILD installer=D:\a\umbra\umbra\dist\chromium\installer\Umbra-Setup-0.3.0.exe
+BUILD bytes=328062849
+BUILD sha256=bf6fc7721159336c27aac4fb43303cf42ed95ba8383c9a9c1b72962299ba2fc5
+BUILD authenticode=NotSigned
+INSTALL exit=0
+INSTALL dir=C:\Users\runneradmin\AppData\Local\Programs\UMBRA exists=True
+INSTALL chrome.exe = True
+INSTALL UMBRA.exe = True
+INSTALL Uninstall.exe = True
+INSTALL ext\manifest.json = True
+INSTALL ext\background.js = True
+INSTALL master_preferences = True
+INSTALL ext-theme\manifest.json = True
+INSTALL version.txt = True
+INSTALL Update-Umbra.ps1 = True
+INSTALL desktop shortcut = True
+INSTALL registry = C:\Users\runneradmin\AppData\Local\Programs\UMBRA
+INSTALL chrome version = 0.1.0
+INSTALL files=274 bytes=760862794
+CMDLINE 3432 "C:\Users\runneradmin\AppData\Local\Programs\UMBRA\chrome.exe" --no-first-run --no-default-browser-check --disable-features=NtpFooter --hide-crash-restore-bubble --load-extension="C:\Users\runneradmin\AppData\Local\Programs\UMBRA\ext,C:\Users\runneradmin\AppData\Local\Programs\UMBRA\ext-theme" --user-data-dir="C:\Users\runneradmin\AppData\Local\UMBRA\profile"
+CMDLINE 4928 C:\Users\runneradmin\AppData\Local\Programs\UMBRA\chrome.exe --type=crashpad-handler --user-data-dir=C:\Users\runneradmin\AppData\Local\UMBRA\profile /prefetch:4 --monitor-self-annotation=ptype=crashpad-handler --user-stream-region=224,65568 --database=C:\Users\runneradmin\AppData\Local\UMBRA\profile\Crashpad --annotation=plat=Win64 --annotation=prod=Chromium --annotation=ver=0.1.0-devel --initial-client-data=0x124,0x128,0x12c,0x100,0x130,0x7ffc758f7ba0,0x7ffc758f7bb0,0x7ffc758f7bc0
+CMDLINE 8044 "C:\Users\runneradmin\AppData\Local\Programs\UMBRA\chrome.exe" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir="C:\Users\runneradmin\AppData\Local\UMBRA\profile" --no-pre-read-main-dll --start-stack-profiler --gpu-preferences=WAAAAAAAAADgAACBAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAAEAAAAAIAAAABAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --metrics-shmem-handle=1944,i,10188508003796602778,11871913758817643427,262144 --field-trial-handle=2220,i,3702809867864887829,4906260880423643461,262144 --disable-features=NtpFooter --variations-seed-version --pseudonymization-salt-handle=2236,i,18310867387184234813,15279466017956888215,4 --trace-process-track-uuid=5071172599074313447 --pin-user32-in-availability-check --mojo-platform-channel-handle=2196 /prefetch:2
+CMDLINE 9868 "C:\Users\runneradmin\AppData\Local\Programs\UMBRA\chrome.exe" --type=utility --utility-sub-type=storage.mojom.StorageService --lang=en-US --service-sandbox-type=service --user-data-dir="C:\Users\runneradmin\AppData\Local\UMBRA\profile" --no-pre-read-main-dll --metrics-shmem-handle=2636,i,7306506613252655570,4813383431991491903,524288 --field-trial-handle=2220,i,3702809867864887829,4906260880423643461,262144 --disable-features=NtpFooter --variations-seed-version --pseudonymization-salt-handle=2236,i,18310867387184234813,15279466017956888215,4 --trace-process-track-uuid=5071172600948397145 --pin-user32-in-availability-check --mojo-platform-channel-handle=2648 /prefetch:13
+CMDLINE 9420 "C:\Users\runneradmin\AppData\Local\Programs\UMBRA\chrome.exe" --type=renderer --top-chrome-webui --gpu-client-id=5 --user-data-dir="C:\Users\runneradmin\AppData\Local\UMBRA\profile" --separate-renderer-binary --no-pre-read-main-dll --file-url-path-alias="/gen=C:\Users\runneradmin\AppData\Local\Programs\UMBRA\gen" --video-capture-use-gpu-memory-buffer --lang=en-US --disallow-v8-feature-flag-overrides --device-scale-factor=1 --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=5 --gpu-channel-request-start-time-ticks=166964587 --launch-time-ticks=166965087 --metrics-shmem-handle=3484,i,8087446506236973917,12696447732086242655,1572864 --field-trial-handle=2220,i,3702809867864887829,4906260880423643461,262144 --disable-features=NtpFooter --variations-seed-version --renderer-process-security-state-handle=3444,i,12779346517623741405,8827376660917615080,4 --pseudonymization-salt-handle=2236,i,18310867387184234813,15279466017956888215,4 --trace-process-track-uuid=5071172601885438994 --pin-user32-in-availability-check --mojo-platform-channel-handle=3488 /prefetch:6
+CMDLINE 7608 "C:\Users\runneradmin\AppData\Local\Programs\UMBRA\chrome.exe" --type=renderer --gpu-client-id=7 --user-data-dir="C:\Users\runneradmin\AppData\Local\UMBRA\profile" --separate-renderer-binary --no-pre-read-main-dll --file-url-path-alias="/gen=C:\Users\runneradmin\AppData\Local\Programs\UMBRA\gen" --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=7 --gpu-channel-request-start-time-ticks=167290028 --launch-time-ticks=167291125 --metrics-shmem-handle=3796,i,13013472494777945048,15495439053637676531,1572864 --field-trial-handle=2220,i,3702809867864887829,4906260880423643461,262144 --disable-features=NtpFooter --variations-seed-version --renderer-process-security-state-handle=3640,i,18348083014676861933,899833681240166983,4 --pseudonymization-salt-handle=2236,i,18310867387184234813,15279466017956888215,4 --trace-process-track-uuid=5071172603759522692 --pin-user32-in-availability-check --mojo-platform-channel-handle=3812 /prefetch:6
+CMDLINE 7452 "C:\Users\runneradmin\AppData\Local\Programs\UMBRA\chrome.exe" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --user-data-dir="C:\Users\runneradmin\AppData\Local\UMBRA\profile" --no-pre-read-main-dll --start-stack-profiler --metrics-shmem-handle=2276,i,16086124015282417478,7906677073341353568,524288 --field-trial-handle=2220,i,3702809867864887829,4906260880423643461,262144 --disable-features=NtpFooter --variations-seed-version --pseudonymization-salt-handle=2236,i,18310867387184234813,15279466017956888215,4 --trace-process-track-uuid=5071172604696564541 --pin-user32-in-availability-check --mojo-platform-channel-handle=4224 /prefetch:11
+CMDLINE 4944 "C:\Users\runneradmin\AppData\Local\Programs\UMBRA\chrome.exe" --type=renderer --gpu-client-id=10 --user-data-dir="C:\Users\runneradmin\AppData\Local\UMBRA\profile" --separate-renderer-binary --no-pre-read-main-dll --file-url-path-alias="/gen=C:\Users\runneradmin\AppData\Local\Programs\UMBRA\gen" --disable-gpu --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=10 --gpu-channel-request-start-time-ticks=167730494 --launch-time-ticks=167765979 --metrics-shmem-handle=5172,i,15271682197050745400,16163509054646288013,1572864 --field-trial-handle=2220,i,3702809867864887829,4906260880423643461,262144 --disable-features=NtpFooter --variations-seed-version --renderer-process-security-state-handle=5176,i,4429984307162019412,13788113809468357496,4 --pseudonymization-salt-handle=2236,i,18310867387184234813,15279466017956888215,4 --trace-process-track-uuid=5071172606570648239 --pin-user32-in-availability-check --mojo-platform-channel-handle=5232 /prefetch:6
+CMDLINE 8860 "C:\Users\runneradmin\AppData\Local\Programs\UMBRA\chrome.exe" --type=renderer --gpu-client-id=11 --user-data-dir="C:\Users\runneradmin\AppData\Local\UMBRA\profile" --extension-process --separate-renderer-binary --no-pre-read-main-dll --file-url-path-alias="/gen=C:\Users\runneradmin\AppData\Local\Programs\UMBRA\gen" --disable-gpu --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=11 --gpu-channel-request-start-time-ticks=168407255 --launch-time-ticks=168408010 --metrics-shmem-handle=5436,i,1827517101013831955,6192328656178860272,1572864 --field-trial-handle=2220,i,3702809867864887829,4906260880423643461,262144 --disable-features=NtpFooter --variations-seed-version --renderer-process-security-state-handle=5420,i,5742859360274397625,4093185361012081431,4 --pseudonymization-salt-handle=2236,i,18310867387184234813,15279466017956888215,4 --trace-process-track-uuid=5071172607507690088 --pin-user32-in-availability-check --mojo-platform-channel-handle=5444 /prefetch:15
+CMDLINE 1332 "C:\Users\runneradmin\AppData\Local\Programs\UMBRA\chrome.exe" --type=renderer --gpu-client-id=15 --user-data-dir="C:\Users\runneradmin\AppData\Local\UMBRA\profile" --extension-process --separate-renderer-binary --no-pre-read-main-dll --file-url-path-alias="/gen=C:\Users\runneradmin\AppData\Local\Programs\UMBRA\gen" --disable-gpu --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=15 --gpu-channel-request-start-time-ticks=168853596 --launch-time-ticks=168854180 --metrics-shmem-handle=5832,i,1721074485146964391,13763097042738616103,1572864 --field-trial-handle=2220,i,3702809867864887829,4906260880423643461,262144 --disable-features=NtpFooter --variations-seed-version --renderer-process-security-state-handle=5820,i,2135426247027924294,2734907712803754472,4 --pseudonymization-salt-handle=2236,i,18310867387184234813,15279466017956888215,4 --trace-process-track-uuid=5071172611255857484 --pin-user32-in-availability-check --mojo-platform-channel-handle=5844 /prefetch:15
+CMDLINE 6676 "C:\Users\runneradmin\AppData\Local\Programs\UMBRA\chrome.exe" --type=renderer --gpu-client-id=16 --user-data-dir="C:\Users\runneradmin\AppData\Local\UMBRA\profile" --extension-process --separate-renderer-binary --no-pre-read-main-dll --file-url-path-alias="/gen=C:\Users\runneradmin\AppData\Local\Programs\UMBRA\gen" --disable-gpu --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=16 --gpu-channel-request-start-time-ticks=168858470 --launch-time-ticks=168860079 --metrics-shmem-handle=6100,i,12003910354000918427,13545293861199245227,1572864 --field-trial-handle=2220,i,3702809867864887829,4906260880423643461,262144 --disable-features=NtpFooter --variations-seed-version --renderer-process-security-state-handle=6084,i,6267222632731833866,7305178715727050093,4 --pseudonymization-salt-handle=2236,i,18310867387184234813,15279466017956888215,4 --trace-process-track-uuid=5071172612192899333 --pin-user32-in-availability-check --mojo-platform-channel-handle=6120 /prefetch:15
+LAUNCH proc 1332 ''
+LAUNCH proc 3432 'UMBRA - Chromium'
+LAUNCH proc 4928 ''
+LAUNCH proc 4944 ''
+LAUNCH proc 6676 ''
+WINDOWS UMBRA - Chromium | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | System Properties
+PROC 1332 
+PROC 3432 UMBRA - Chromium
+PROC 4928 
+PROC 4944 
+PROC 6676 
+PROC 7452 
+PROC 7608 
+PROC 8044 
+PROC 8860 
+PROC 9420 
+PROC 9868 
+SENTINEL First Run in installdir = False
+PROFILE exists = True
+PROFILE entry ActorSafetyLists
+PROFILE entry AmountExtractionHeuristicRegexes
+PROFILE entry CaptchaProviders
+PROFILE entry CertificateRevocation
+PROFILE entry component_crx_cache
+PROFILE entry Crashpad
+PROFILE entry Crowd Deny
+PROFILE entry Default
+PROFILE entry DictationConnector
+PROFILE entry download_cache
+PROFILE entry extensions_crx_cache
+PROFILE entry FileTypePolicies
+PROFILE entry GPUPersistentCache
+PROFILE entry hyphen-data
+PROFILE entry indigo
+PROFILE entry MEIPreload
+PROFILE entry OnDeviceHeadSuggestModel
+PROFILE entry OptGuidePredictionModels
+PROFILE entry OptimizationGuideModelsManifest
+PROFILE entry OptimizationHints
+PROFILE entry OriginTrials
+PROFILE entry PKIMetadata
+PROFILE entry PKIMetadataFastpush
+PROFILE entry Safe Browsing
+PROFILE entry SafetyTips
+PROFILE entry segmentation_platform
+PROFILE entry SODA
+PROFILE entry SODALanguagePacks
+PROFILE entry SSLErrorAssistant
+PROFILE entry Subresource Filter
+PROFILE entry TrustTokenKeyCommitments
+PROFILE entry WasmTtsEngine
+PROFILE entry ZxcvbnData
+PROFILE entry Last Browser
+PROFILE entry Last Version
+PROFILE entry Local State
+PROFILE entry lockfile
+PROFILE entry Variations
+LOCALSTATE first_run_finished=True
+PROFILEPREFS has_seen_welcome_page=True
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\02-launcher-screen.png
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\flags-a-baseline.png
+FLAGS a-baseline tried: 
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\flags-f1-newtabpagefooter.png
+FLAGS f1-newtabpagefooter tried: --disable-features=NewTabPageFooter
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\flags-f2-ntpfooter.png
+FLAGS f2-ntpfooter tried: --disable-features=NtpFooter
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\flags-f3-ntpfooterbadging.png
+FLAGS f3-ntpfooterbadging tried: --disable-features=NtpFooterBadgingPolicies
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\flags-f4-news-tabpagefooter-and-ntpfooter.png
+FLAGS f4-news-tabpagefooter-and-ntpfooter tried: --disable-features=NewTabPageFooter,NtpFooter
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\flags-k-vertical-tabs.png
+FLAGS k-vertical-tabs tried: --enable-features=VerticalTabs
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\flags-l-vertical-tabs-launch.png
+FLAGS l-vertical-tabs-launch tried: --enable-features=VerticalTabs,VerticalTabsLaunch
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\flags-m-side-panel-align-right.png
+FLAGS m-side-panel-align-right tried: --enable-features=VerticalTabs,SidePanelAlignRight
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\flags-j-relaunch-after-kill.png
+FLAGS j-relaunch-after-kill tried: shipped launcher after a hard kill
+TARGETS [{"type":"browser_ui","url":"chrome://newtab-footer/","title":"chrome://newtab-footer"},{"type":"page","url":"chrome://newtab/","title":"UMBRA"},{"type":"service_worker","url":"chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js","title":"Service Worker chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js"},{"type":"service_worker","url":"chrome-extension://glbjnfimcajjenihimblfaponejbkoph/background.js","title":"Service Worker chrome-extension://glbjnfimcajjenihimblfaponejbkoph/background.js"},{"type":"service_worker","url":"chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js","title":"Service Worker chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js"}]
+PAGES ["chrome-extension://ejamhhigioknfimdejpakpibneekfibo/newtab.html"]
+EXTID ejamhhigioknfimdejpakpibneekfibo
+URL chrome-extension://ejamhhigioknfimdejpakpibneekfibo/newtab.html
+TITLE UMBRA
+PAGE {"title":"UMBRA","svgs":1,"headings":["UMBRA"],"body":"UMBRA\n\nSHADOW BROWSER\n\nSearch\nM\nMeet\nW\nWhatsApp\nT\nTeams\nD\nDiscord\n\nAlt+Shift+U presets and the assistant switch live in the UMBRA settings"}
+SHOT D:\a\umbra\umbra\evidence\01-first-window.png
+WELCOME {"welcome":false,"text":"UMBRA\n\nSHADOW BROWSER\n\nSearch\nM\nMeet\nW\nWhatsApp\nT\nTeams\nD\nDiscord\n\nAlt+Shift+U presets and the assistant switch live in the UMBRA settings"}
+COMMANDS ["_execute_action=(none)","open-assistant=Alt+Shift+U"]
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\02b-debug-screen.png
+RULESET rules=86 domains=85625 bytes=1950869
+RULESETMETA date=2027-01-01 hosts=85625 rules=86 source=https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+MANIFEST omnibox=umbra dnr=rules/block.json
+TARGETS [{"type":"browser_ui","url":"chrome://newtab-footer/","title":"chrome://newtab-footer"},{"type":"page","url":"chrome://newtab/","title":"UMBRA"},{"type":"service_worker","url":"chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js","title":"Service Worker chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js"},{"type":"service_worker","url":"chrome-extension://glbjnfimcajjenihimblfaponejbkoph/background.js","title":"Service Worker chrome-extension://glbjnfimcajjenihimblfaponejbkoph/background.js"},{"type":"service_worker","url":"chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js","title":"Service Worker chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js"}]
+PAGES ["chrome-extension://ejamhhigioknfimdejpakpibneekfibo/newtab.html"]
+EXTID ejamhhigioknfimdejpakpibneekfibo
+BLOCK blocked=yes blocked-url=chrome-error://chromewebdata/
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\07-block-blocked.png
+SCREENSHOT D:\a\umbra\umbra\evidence\07-block-blocked.png
+BLOCK allowlisted={"allowlisted":true,"rulesets":["umbra_block"]}
+BLOCK dynamic-rules=[{"action":{"type":"allow"},"condition":{"requestDomains":["doubleclick.net"],"resourceTypes":["main_frame"]},"id":1,"priority":100},{"action":{"type":"allowAllRequests"},"condition":{"requestDomains":["doubleclick.net"],"resourceTypes":["main_frame","sub_frame"]},"id":2,"priority":100}]
+BLOCK after-allow allowed=yes url=https://securepubads.g.doubleclick.net/ title=Error 404 (Not Found)!!1
+SHOT D:\a\umbra\umbra\evidence\08-block-allowed.png
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\08b-block-allowed-screen.png
+SCREENSHOT D:\a\umbra\umbra\evidence\08b-block-allowed-screen.png
+BLOCK restored
+TARGETS [{"type":"page","url":"https://securepubads.g.doubleclick.net/","title":"Error 404 (Not Found)!!1"},{"type":"page","url":"https://securepubads.g.doubleclick.net/","title":"securepubads.g.doubleclick.net"},{"type":"browser_ui","url":"chrome://newtab-footer/","title":"chrome://newtab-footer"},{"type":"page","url":"chrome://newtab/","title":"UMBRA"},{"type":"service_worker","url":"chrome-extension://glbjnfimcajjenihimblfaponejbkoph/background.js","title":"Service Worker chrome-extension://glbjnfimcajjenihimblfaponejbkoph/background.js"},{"type":"service_worker","url":"chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js","title":"Service Worker chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js"}]
+PAGES ["chrome-extension://ejamhhigioknfimdejpakpibneekfibo/newtab.html","chrome-error://chromewebdata/","https://securepubads.g.doubleclick.net/"]
+EXTID ejamhhigioknfimdejpakpibneekfibo
+EXT id=ejamhhigioknfimdejpakpibneekfibo
+OMNI {"keyword":"umbra","entered":true,"changed":true,"wa":"https://web.whatsapp.com/send?text=hello%20there","meet":"https://meet.google.com/","teams":"https://teams.microsoft.com/v2/","dc":"https://discord.com/app","search":"https://www.google.com/search?q=umbra%20browser"}
+SHOT D:\a\umbra\umbra\evidence\09-omni-meet.png
+OMNI opened https://workspace.google.com/products/meet/
+TARGETS [{"type":"page","url":"https://workspace.google.com/products/meet/","title":"Google Meet: Online Web and Video Conferencing Calls | Google Workspace"},{"type":"page","url":"https://securepubads.g.doubleclick.net/","title":"Error 404 (Not Found)!!1"},{"type":"page","url":"https://securepubads.g.doubleclick.net/","title":"securepubads.g.doubleclick.net"},{"type":"browser_ui","url":"chrome://newtab-footer/","title":"chrome://newtab-footer"},{"type":"page","url":"chrome://newtab/","title":"UMBRA"},{"type":"service_worker","url":"chrome-extension://glbjnfimcajjenihimblfaponejbkoph/background.js","title":"Service Worker chrome-extension://glbjnfimcajjenihimblfaponejbkoph/background.js"},{"type":"service_worker","url":"chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js","title":"Service Worker chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js"}]
+PAGES ["https://workspace.google.com/products/meet/","chrome-extension://ejamhhigioknfimdejpakpibneekfibo/newtab.html","chrome-error://chromewebdata/","https://securepubads.g.doubleclick.net/"]
+EXTID ejamhhigioknfimdejpakpibneekfibo
+EXT id=ejamhhigioknfimdejpakpibneekfibo
+PANEL {"darkSwitch":true,"blockSwitch":true,"darkHost":"example.com","blockHost":"example.com","rules":"ruleset umbra_block · 86 rules · list dated 2027-01-01","calls":["meet","wa","teams","dc"]}
+SHOT D:\a\umbra\umbra\evidence\10-panel.png
+PANEL call-new-tabs=1 urls=["https://workspace.google.com/products/meet/","chrome-extension://ejamhhigioknfimdejpakpibneekfibo/newtab.html","chrome-error://chromewebdata/","https://securepubads.g.doubleclick.net/","https://example.com/","chrome-extension://ejamhhigioknfimdejpakpibneekfibo/panel.html","https://workspace.google.com/products/meet/"]
+SHOT D:\a\umbra\umbra\evidence\11-panel-meet.png
+PANEL meet-url https://workspace.google.com/products/meet/
+TARGETS [{"type":"page","url":"https://workspace.google.com/products/meet/","title":"Google Meet: Online Web and Video Conferencing Calls | Google Workspace"},{"type":"page","url":"https://workspace.google.com/products/meet/","title":"Google Meet: Online Web and Video Conferencing Calls | Google Workspace"},{"type":"browser_ui","url":"chrome://newtab-footer/","title":"chrome://newtab-footer"},{"type":"page","url":"chrome-extension://ejamhhigioknfimdejpakpibneekfibo/panel.html","title":"UMBRA assistant"},{"type":"page","url":"https://example.com/","title":"Example Domain"},{"type":"page","url":"https://securepubads.g.doubleclick.net/","title":"Error 404 (Not Found)!!1"},{"type":"page","url":"https://securepubads.g.doubleclick.net/","title":"securepubads.g.doubleclick.net"},{"type":"page","url":"chrome://newtab/","title":"UMBRA"},{"type":"service_worker","url":"chrome-extension://glbjnfimcajjenihimblfaponejbkoph/background.js","title":"Service Worker chrome-extension://glbjnfimcajjenihimblfaponejbkoph/background.js"},{"type":"service_worker","url":"chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js","title":"Service Worker chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js"}]
+PAGES ["https://workspace.google.com/products/meet/","https://workspace.google.com/products/meet/","chrome-extension://ejamhhigioknfimdejpakpibneekfibo/newtab.html","https://example.com/","chrome-error://chromewebdata/","https://securepubads.g.doubleclick.net/","chrome-extension://ejamhhigioknfimdejpakpibneekfibo/panel.html"]
+EXTID ejamhhigioknfimdejpakpibneekfibo
+VOICE {"hasSR":true,"micDisabled":true,"micText":"Voice needs the on-device model"}
+VOICE attempt {"started":true,"error":"audio-capture"}
+VOICE panel-note="This Chromium has no speech service behind its recogniser, so the button stays off until the on-device model ships."
+SHOT D:\a\umbra\umbra\evidence\12-voice-panel.png
+TARGETS [{"type":"browser_ui","url":"chrome://newtab-footer/","title":"chrome://newtab-footer"},{"type":"page","url":"chrome://newtab/","title":"UMBRA"},{"type":"service_worker","url":"chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js","title":"Service Worker chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js"}]
+PAGES ["chrome-extension://ejamhhigioknfimdejpakpibneekfibo/newtab.html"]
+EXTID ejamhhigioknfimdejpakpibneekfibo
+PERSIST {"assistantEnabled":true,"blockOff":["persist-check.example"],"darkOff":["persist-check.example"],"preset":"jade"}
+TARGETS [{"type":"browser_ui","url":"chrome://newtab-footer/","title":"chrome://newtab-footer"},{"type":"page","url":"chrome://newtab/","title":"UMBRA"},{"type":"service_worker","url":"chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js","title":"Service Worker chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js"}]
+PAGES ["chrome-extension://ejamhhigioknfimdejpakpibneekfibo/newtab.html"]
+EXTID ejamhhigioknfimdejpakpibneekfibo
+DARK {"bg":"rgba(0, 0, 0, 0)","filter":"invert(1) hue-rotate(180deg)","text":"This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it "}
+SHOT D:\a\umbra\umbra\evidence\06-dark-example.png
+TARGETS [{"type":"browser_ui","url":"chrome://newtab-footer/","title":"chrome://newtab-footer"},{"type":"page","url":"https://example.com/","title":"Example Domain"},{"type":"service_worker","url":"chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js","title":"Service Worker chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js"}]
+PAGES ["https://example.com/"]
+EXTID ejamhhigioknfimdejpakpibneekfibo
+SHOT D:\a\umbra\umbra\evidence\03-store-page.png
+STOREPAGE "chrome web store\nSign in\nDiscover\nExtensions\nThemes\nSwitch to Chrome to install extensions and themes\nInstall Chrome\nuBlock Origin Lite\n4.6\n4.2K ratings\n18M\nusers\nThis week\nlatest update\nAdd to Chrome\nExtension\nPrivacy & Security\nShare\nOverview\n\nAn efficient content blocker. Blocks ads, trackers, miners, and more immediately upon installation.\n\nuBO Lite (uBOL) is an efficient MV3-based content blocker.\n\nThe default ruleset corresponds to uBlock Origin's default filterset:\n\n- uBlock Origin's buil"
+CLICK add-to-chrome
+SHOT D:\a\umbra\umbra\evidence\04-after-add-click.png
+UIA invoked 'Add extension' in window 'uBlock Origin Lite - Chrome Web Store - Chromium'
+DIALOG accepted=True tries=1
+SCREEN 1024x768 -> D:\a\umbra\umbra\evidence\04b-after-dialog-screen.png
+WINDOWS uBlock Origin Lite - Chrome Web Store - Chromium | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | System Properties
+PROC 728 
+PROC 1612 uBlock Origin Lite - Chrome Web Store - Chromium
+PROC 5912 
+PROC 6212 
+PROC 6284 
+PROC 6840 
+PROC 7436 
+PROC 7708 
+PROC 7824 
+PROC 7900 
+PROC 7988 
+PROC 8288 
+PROC 8828 
+PROC 9848 
+TARGETS [{"type":"browser_ui","url":"chrome://newtab-footer/","title":"chrome://newtab-footer"},{"type":"page","url":"https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh","title":"uBlock Origin Lite - Chrome Web Store"},{"type":"iframe","url":"https://ogs.google.com/widget/callout?eom=1&dc=1&origin=https%3A%2F%2Fchromewebstore.google.com&cn=callout&pid=269&spid=421","title":"https://ogs.google.com/widget/callout?eom=1&amp;dc=1&amp;origin=https%3A%2F%2Fchromewebstore.google.com&amp;cn=callout&amp;pid=269&amp;spid=421"},{"type":"iframe","url":"https://feedback-pa.clients6.google.com/static/proxy.html?usegapi=1&jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.en.smUXTMp7CeY.O%2Fd%3D1%2Frs%3DAHpOoo_-UMASGI-dbLvJPxfO6N46l3l46A%2Fm%3D__features__#parent=https%3A%2F%2Fchromewebstore.google.com&rpctoken=832981032","title":"https://feedback-pa.clients6.google.com/static/proxy.html?usegapi=1&amp;jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.en.smUXTMp7CeY.O%2Fd%3D1%2Frs%3DAHpOoo_-UMASGI-dbLvJPxfO6N46l3l46A%2Fm%3D__features__#parent=https%3A%2F%2Fchromewebstore.google.com&amp;rpctoken=832981032"},{"type":"service_worker","url":"chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js","title":"Service Worker chrome-extension://ejamhhigioknfimdejpakpibneekfibo/background.js"},{"type":"service_worker","url":"chrome-extension://ddkjiahejlhfcafbddmgiahcphecmpfh/js/background.js","title":"Service Worker chrome-extension://ddkjiahejlhfcafbddmgiahcphecmpfh/js/background.js"}]
+PAGES ["https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh"]
+EXTID ejamhhigioknfimdejpakpibneekfibo
+EXTDIR C:\Users\runneradmin\AppData\Local\UMBRA\profile\Default\Extensions\ddkjiahejlhfcafbddmgiahcphecmpfh exists=true
+EXTVERSIONS ["2026.1228.1533_0"]
+PREFS_EXTENSIONS []
+SHOT D:\a\umbra\umbra\evidence\05-extensions-page.png
+CHROME_EXTENSIONS ["Related to UMBRA Unpacked extension UMBRA 0.3.0 UMBRA's start page, assistant, call buttons and theme presets. Rate it Details Remove","Related to uBlock Origin Lite uBlock Origin Lite 2026.1228.1533 An efficient content blocker. Blocks ads, trackers, miners, and more immedia"]
