@@ -92,10 +92,22 @@ function micSay(text) {
   if (micNote) micNote.textContent = text || '';
 }
 
+// Voice is deliberately off. Measured on the installed build: the recogniser
+// exists and starts, and the only error reachable on a machine without a
+// microphone is audio-capture, so nothing here has ever transcribed speech.
+// Open-source Chromium ships without Google's speech API key, which is what the
+// recogniser talks to, so the honest state is "not yet" rather than a button
+// that looks like it is listening. The on-device model replaces this.
+const VOICE_READY = false;
+
 if (!SR) {
   mic.disabled = true;
   mic.textContent = 'Voice is not available in this build';
   micSay('This browser has no speech recogniser at all.');
+} else if (!VOICE_READY) {
+  mic.disabled = true;
+  mic.textContent = 'Voice needs the on-device model';
+  micSay('This Chromium has no speech service behind its recogniser, so the button stays off until the on-device model ships.');
 } else {
   let rec = null;
   const start = () => {
