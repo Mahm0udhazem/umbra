@@ -308,7 +308,15 @@ jobs:
                 }
               }
               if (mode === 'panel') {
-                await w.evaluate(async () => { await chrome.storage.local.set({ assistantEnabled: true, apiKey: 'probe-not-a-real-key' }); });
+                await w.evaluate(async () => {
+                  await chrome.storage.local.set({
+                    assistantEnabled: true,
+                    apiKey: 'probe-not-a-real-key',
+                    darkOff: ['persist-check.example'],
+                    blockOff: ['persist-check.example'],
+                    preset: 'jade',
+                  });
+                });
                 const site = await browser.newPage();
                 await site.goto('https://example.com', { waitUntil: 'domcontentloaded', timeout: 120000 });
                 await sleep(2500);
@@ -395,6 +403,16 @@ jobs:
                 log('VOICE panel-note-error ' + e.message);
               }
               await shot(pv, '12-voice-panel');
+            }
+          }
+
+          if (mode === 'persist') {
+            const w = await extWorker();
+            if (!w) {
+              log('PERSIST no service worker');
+            } else {
+              const r = await w.evaluate(async () => await chrome.storage.local.get(['darkEnabled', 'darkOff', 'blockOff', 'preset', 'assistantEnabled']));
+              log('PERSIST ' + JSON.stringify(r));
             }
           }
 
@@ -750,6 +768,29 @@ jobs:
         shell: pwsh
         run: |
           node "$env:RUNNER_TEMP\smoke.mjs" voice 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
+
+      - name: Restart the browser and check the panel state survived
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 4
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\UMBRA'
+          $prof = Join-Path $env:LOCALAPPDATA 'UMBRA\profile'
+          $cargs = @(
+            '--no-first-run',
+            '--no-default-browser-check',
+            "--load-extension=$dir\ext,$dir\ext-theme",
+            "--user-data-dir=$prof",
+            "--remote-debugging-port=$env:CDP_PORT",
+            '--remote-allow-origins=*',
+            '--window-size=1024,700',
+            '--window-position=0,0'
+          )
+          Start-Process -FilePath (Join-Path $dir 'chrome.exe') -ArgumentList $cargs
+          Start-Sleep -Seconds 20
+          node "$env:RUNNER_TEMP\smoke.mjs" persist 2>&1 | Tee-Object -FilePath "$env:SHOTS\report.txt" -Append
 
       - name: Check forced dark on a plain page
         continue-on-error: true
